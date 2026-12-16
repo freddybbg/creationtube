@@ -1,8 +1,9 @@
 {
-  "version": "5.1.0",
+  "version": "5.1.1",
   "base_url": "https://raw.githubusercontent.com/freddybbg/creationtube/main",
   "files": [
     "app.py",
+    "channels.py",
     "research.py",
     "autopilot.py",
     "providers.py",
@@ -16,5 +17,5 @@
     "version.json",
     "ROADMAP.md"
   ],
-  "notes": "Fase 1: interfaz futurista, deteccion de modelos FLUX/Wan, actualizaciones en un clic."
+  "notes": "Fase 1: perfiles de canal (Finvora, The Paper Dollar, espanol) incluidos en la actualizacion; interfaz futurista y deteccion de modelos FLUX/Wan."
 }

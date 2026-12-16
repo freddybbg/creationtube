@@ -12,11 +12,9 @@ cada botón con función real, diseño futurista premium (nunca cuadrado).
   - [x] Diagnóstico de PC y detección de modelos ComfyUI (FLUX/Wan)
   - [x] Interfaz futurista (navy/cian/violeta, cristal, redondeada)
   - [x] Perfiles de canal (Finvora, Paper Dollar, español) en SQLite
-        (`channels.py`, probado 15 dic: siembra, activación, endpoints y
-        render corto en `output/<canal>/`; en código, sale en la próxima
-        versión estable junto a FLUX — no como zip suelto, para no repetir
-        el churn de versiones)
-  - [ ] Repo GitHub de Freddy para publicar actualizaciones
+        (`channels.py`, probado 15 dic; publicado en 5.1.1 tras detectar
+        que faltaba en el manifiesto de actualización)
+  - [x] Repo GitHub de Freddy para publicar actualizaciones (freddybbg/creationtube, 15 dic)
 - Fase 2 Investigación + guion + voz + imágenes + render
   - [x] Investigación de nichos/outliers con datos reales de YouTube
   - [x] Packs por escenas -> voz -> imagen -> subtítulos -> MP4
