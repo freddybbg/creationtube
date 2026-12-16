@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Modulo de investigacion de CreationTube.
+Modulo de investigacion de CreatorTube.
 Busca videos reales en YouTube (yt-dlp, sin clave), detecta outliers
 (vistas vs suscriptores del canal y vistas por dia) y propone como
 modelar el titulo en otro idioma cambiando el angulo. Nunca copia literal:

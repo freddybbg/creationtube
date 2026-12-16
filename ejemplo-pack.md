@@ -1,6 +1,6 @@
 Title: Why Mr. Taro Never Pays Interest
 Thumbnail text: STOP PAYING INTEREST
-Description: A short demo made with CreationTube.
+Description: A short demo made with CreatorTube.
 Tags: money, credit cards, personal finance
 
 # The Problem

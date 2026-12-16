@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-CreationTube v5.0-fase1
+CreatorTube (antes CreationTube) — Fase 1, nucleo de produccion
 Pega un pack (titulo + guion por escenas) y produce el video completo:
 voz -> imagen por escena -> subtitulos -> musica -> render 1920x1080.
 
@@ -37,6 +37,25 @@ DEFAULTS = {
     "music_volume": 0.08,
     "burn_subtitles": True,
     "width": 1920, "height": 1080, "fps": 30,
+    # Fase 1 (CreatorTube): produccion bloquea rellenos; diagnostico es
+    # el unico modo donde se permiten placeholders/tonos, etiquetado.
+    "mode": "production",            # production | diagnostic
+    "render_profile": "balanced",    # quality | balanced | fast
+    "encoder": "auto",               # auto | libx264 | h264_nvenc
+    "loudnorm": False,
+    "subtitle_style": {},
+    "custom_image_style": "",
+    "ollama_url": "http://127.0.0.1:11434",
+    "ollama_model": "",              # vacio = primer modelo instalado
+    "ollama_temperature": 0.7,
+    "ollama_num_ctx": 0,
+    "ollama_timeout_s": 900,
+    "comfyui_free_after": False,
+    "apis": {"enabled": False},      # pagadas APAGADAS hasta autorizar
+    "updates": {"channel": "stable", "check_on_startup": True,
+                "check_interval_hours": 24, "auto_download": False,
+                "auto_install": False, "last_check": ""},
+    "update_manifest_url": "https://raw.githubusercontent.com/freddybbg/creationtube/main/manifest.json",
 }
 
 def _resolve_ffmpeg(cfg):
@@ -60,6 +79,10 @@ def load_config():
     if CONFIG_PATH.exists():
         try: cfg.update(json.loads(CONFIG_PATH.read_text(encoding="utf-8")))
         except Exception as e: print(f"[aviso] config.json no se pudo leer: {e}")
+    for section in ("apis", "updates"):
+        merged = dict(DEFAULTS.get(section) or {})
+        merged.update(cfg.get(section) or {})
+        cfg[section] = merged
     cfg["ffmpeg_path"] = _resolve_ffmpeg(cfg)
     return cfg
 
@@ -152,7 +175,7 @@ def srt_time(t):
     return f"{int(h):02d}:{int(m):02d}:{int(s):06.3f}".replace(".", ",")
 
 # ---------- Voz ----------
-def make_voice(cfg, text, out_wav):
+def _make_voice_once(cfg, text, out_wav):
     engine = cfg["voice_engine"]
     if engine == "auto":
         engine = "demo"
@@ -166,6 +189,7 @@ def make_voice(cfg, text, out_wav):
             if importlib.util.find_spec("edge_tts") or shutil.which("edge-tts"): engine = "edge"
             elif cfg["piper_exe"] and Path(cfg["piper_exe"]).exists(): engine = "piper"
             elif os.name == "nt": engine = "windows"
+    cfg["_voice_engine_used"] = engine
     if engine == "elevenlabs":
         import providers
         mp3 = out_wav.with_suffix(".mp3")
@@ -203,6 +227,21 @@ def make_voice(cfg, text, out_wav):
              "-i", f"sine=frequency=220:duration={secs:.2f}",
              "-af", "volume=0.05", "-ar", "44100", str(out_wav)])
     return engine
+
+def make_voice(cfg, text, out_wav):
+    """Voz con respaldo: si la voz elegida falla (sin internet, API caida),
+    en Windows se usa la voz del sistema en vez de perder todo el video."""
+    try:
+        return _make_voice_once(cfg, text, out_wav)
+    except Exception as e:
+        out_wav.unlink(missing_ok=True)
+        if os.name == "nt" and cfg.get("_voice_engine_used") != "windows":
+            print(f"  [aviso] La voz principal fallo ({e}); uso la voz de Windows.")
+            cfg2 = dict(cfg); cfg2["voice_engine"] = "windows"
+            return _make_voice_once(cfg2, text, out_wav)
+        raise RuntimeError(
+            "No pude generar la voz. Revisa tu internet y corre "
+            f"1-INSTALAR.bat; si sigue, mandale captura a Milo. Detalle: {e}")
 
 # ---------- Imagenes ----------
 def placeholder_image(cfg, prompt, chapter, out_png, idx):
@@ -276,7 +315,44 @@ def make_image(cfg, scene, out_png, idx):
     return "respaldo"
 
 # ---------- Construccion ----------
-def build(pack_text, cfg=None, log=print, fmt="long", style="stickman"):
+def _valid_wav(path):
+    try:
+        with contextlib.closing(wave.open(str(path), "rb")) as w:
+            return w.getnframes() / float(w.getframerate()) > 0.3
+    except Exception:
+        return False
+
+def _valid_png(path):
+    try:
+        from PIL import Image
+        with Image.open(path) as im:
+            im.verify()
+        return path.stat().st_size > 1000
+    except Exception:
+        return False
+
+def _valid_mp4(cfg, path):
+    try:
+        return path.stat().st_size > 10000 and duration(cfg, path) > 0.3
+    except Exception:
+        return False
+
+def _require_tools(cfg):
+    """Antes de renderizar: si falta una pieza, decirlo en espanol claro
+    y con la solucion, no con un error tecnico."""
+    ff = cfg.get("ffmpeg_path", "")
+    if not ff or not (Path(ff).exists() or shutil.which(ff)):
+        raise ValueError("Falta FFmpeg (el motor que monta el video). "
+                         "Cierra CreatorTube, corre 1-INSTALAR.bat, espera a que "
+                         "termine y abre de nuevo con 2-ABRIR.bat.")
+    try:
+        import PIL  # noqa: F401
+    except Exception:
+        raise ValueError("Faltan las piezas de imagenes. Cierra CreatorTube, "
+                         "corre 1-INSTALAR.bat, espera a que termine y abre "
+                         "de nuevo con 2-ABRIR.bat.")
+
+def _legacy_build(pack_text, cfg=None, log=print, fmt="long", style="stickman"):
     cfg = apply_preset(cfg or load_config(), fmt, style)
     meta, scenes = parse_pack(pack_text)
     if not scenes: raise ValueError("El pack no tiene escenas. Revisa el formato del guion.")
@@ -284,6 +360,7 @@ def build(pack_text, cfg=None, log=print, fmt="long", style="stickman"):
         if '{"pack"' in sc["narration"] or len(sc["narration"].split()) > 120:
             raise ValueError("El guion llego mal formado (una escena gigante o codigo interno). "
                              "No renderizo basura: vuelve a pegar el pack completo y reintenta.")
+    _require_tools(cfg)
     # Cada canal en su propia carpeta: los proyectos nunca se mezclan.
     chan_dir = slugify(cfg.get("channel_id") or cfg.get("channel", ""))
     proj = ROOT / "output" / chan_dir / slugify(meta["title"]) if chan_dir \
@@ -297,6 +374,16 @@ def build(pack_text, cfg=None, log=print, fmt="long", style="stickman"):
         wav = proj / "scenes" / f"{i:03d}.wav"
         png = proj / "scenes" / f"{i:03d}.png"
         mp4 = proj / "scenes" / f"{i:03d}.mp4"
+        # Un intento anterior interrumpido puede dejar archivos a medias;
+        # reutilizarlos rompe el video para siempre. Se validan y, si
+        # estan danados, se rehace solo esa pieza.
+        for path, valid in ((wav, _valid_wav), (png, _valid_png)):
+            if path.exists() and not valid(path):
+                log(f"  Escena {i+1}: archivo anterior danado, lo rehago.")
+                path.unlink(); mp4.unlink(missing_ok=True)
+        if mp4.exists() and not _valid_mp4(cfg, mp4):
+            log(f"  Escena {i+1}: video anterior danado, lo rehago.")
+            mp4.unlink()
         if not wav.exists():
             log(f"  Escena {i+1}/{len(scenes)}: voz...")
             make_voice(cfg, scene["narration"], wav)
@@ -369,11 +456,55 @@ def build(pack_text, cfg=None, log=print, fmt="long", style="stickman"):
     return proj
 
 
+def _comfyui_image_provider(cfg, scene, out_png, idx):
+    """Proveedor de imagenes real: ComfyUI/FLUX local (comfyui.py).
+    Devuelve la fuente real o None si no hay workflow configurado;
+    en produccion pipeline pausa con error claro, nunca rellena."""
+    if not cfg.get("comfyui_workflow"):
+        return None
+    import comfyui as comfyui_mod
+    try:
+        import render as render_mod
+        lock_ctx = render_mod.heavy_job()
+    except Exception:
+        import contextlib as _ctx
+        lock_ctx = _ctx.nullcontext()
+    with lock_ctx:
+        result = comfyui_mod.generate_image(
+            cfg, scene.get("prompt", ""), out_png, seed=1000 + idx,
+            width=cfg.get("width", 1920), height=cfg.get("height", 1080))
+    if isinstance(result, dict):
+        return result.get("source", "comfyui")
+    return "comfyui"
+
+
+def build(pack_text, cfg=None, log=print, fmt="long", style="stickman"):
+    """Construye un video desde un pack. Fase 1: pipeline con guardas de
+    produccion, checkpoints y reanudacion; si los modulos nuevos no estan
+    (instalacion puente), usa el motor anterior sin romper nada."""
+    cfg = cfg or load_config()
+    try:
+        import pipeline
+    except Exception:
+        return _legacy_build(pack_text, cfg, log=log, fmt=fmt, style=style)
+    return pipeline.build_compat(
+        pack_text, cfg, log=log, fmt=fmt, style=style,
+        image_provider=_comfyui_image_provider)
+
+
 def comfyui_discover(cfg=None):
-    """Fase 1: lista los modelos reales que OmniTube instalo en tu PC
-    (FLUX, Wan, etc.) para conectar CreationTube a ellos. Guarda
+    """Lista los modelos reales instalados (FLUX, Wan, etc.) y guarda
     reporte-comfyui.txt para enviarselo a Milo."""
     cfg = cfg or load_config()
+    try:
+        import comfyui as comfyui_mod
+        info = comfyui_mod.discover(cfg)
+        if isinstance(info, dict) and info.get("report_text"):
+            return info["report_text"]
+        if isinstance(info, str):
+            return info
+    except Exception:
+        pass  # respaldo: deteccion anterior, abajo
     base = cfg["comfyui_url"].rstrip("/")
     lines = [f"ComfyUI: {base}"]
     try:
@@ -393,7 +524,7 @@ def comfyui_discover(cfg=None):
         except Exception:
             pass
     (ROOT / "reporte-comfyui.txt").write_text("\n".join(lines), encoding="utf-8")
-    lines.append("\nReporte guardado en reporte-comfyui.txt (en la carpeta de CreationTube). Enviaselo a Milo.")
+    lines.append("\nReporte guardado en reporte-comfyui.txt (en la carpeta de CreatorTube). Enviaselo a Milo.")
     return "\n".join(lines)
 
 def process_queue(cfg=None):
@@ -467,7 +598,7 @@ def preflight(cfg=None):
 
 DEMO_PACK = """Title: Why Mr. Taro Never Pays Interest
 Thumbnail text: STOP PAYING INTEREST
-Description: A short demo made with CreationTube.
+Description: A short demo made with CreatorTube.
 Tags: money, credit cards, personal finance
 
 # The Problem
@@ -483,7 +614,7 @@ def ui_log(msg):
     LOG.append(str(msg)); print(msg)
 
 PAGE = """<!doctype html><html lang="es"><head><meta charset="utf-8">
-<title>CreationTube</title><style>
+<title>CreatorTube</title><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,sans-serif;color:#eef2ff;
 background:radial-gradient(900px 500px at 85% -10%,rgba(124,58,237,.35),transparent),
 radial-gradient(800px 500px at -10% 110%,rgba(34,211,238,.25),transparent),#070b1a;min-height:100vh}
@@ -649,7 +780,62 @@ def update_apply_text():
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
+
+    def _api_or_web(self):
+        """Interfaz nueva (web/) + API JSON (api.py). Las rutas anteriores
+        (/preflight, /reporte, /build...) siguen funcionando abajo."""
+        import mimetypes
+        from urllib.parse import urlparse, parse_qs
+        u = urlparse(self.path)
+        length = int(self.headers.get("Content-Length", 0) or 0)
+        body = self.rfile.read(length) if length else b""
+        if u.path.startswith("/api/"):
+            try:
+                import api as api_mod
+                status, ctype, data = api_mod.handle(
+                    self.command, u.path, parse_qs(u.query), body,
+                    load_config())
+            except Exception as e:
+                status, ctype = 500, "application/json; charset=utf-8"
+                data = json.dumps(
+                    {"error": "error_interno",
+                     "detail_es": f"Algo fallo en CreatorTube: {e}"},
+                    ensure_ascii=False).encode("utf-8")
+        else:
+            rel = "index.html" if u.path in ("/", "") else u.path.lstrip("/")
+            f = (ROOT / "web" / rel).resolve()
+            if (ROOT / "web").resolve() not in f.parents or not f.is_file():
+                # Sin web/ (instalacion puente): interfaz anterior.
+                if u.path in ("/", ""):
+                    status, ctype, data = 200, "text/html; charset=utf-8", \
+                        PAGE.encode("utf-8")
+                else:
+                    status, ctype, data = 404, "text/plain", b"no encontrado"
+            else:
+                status, data = 200, f.read_bytes()
+                ctype = mimetypes.guess_type(f.name)[0] or "text/html"
+                if ctype.startswith("text/") or "javascript" in ctype:
+                    ctype += "; charset=utf-8"
+        self.send_response(status)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers(); self.wfile.write(data)
+
+    def _is_new_ui(self):
+        from urllib.parse import urlparse
+        path = urlparse(self.path).path
+        return path.startswith("/api/") or path in (
+            "/", "/index.html", "/app.css", "/app.js", "/i18n.js")
+
+    def do_PUT(self):
+        self._api_or_web()
+
+    def do_DELETE(self):
+        self._api_or_web()
+
     def do_GET(self):
+        if self._is_new_ui():
+            return self._api_or_web()
         routes = {"/": PAGE, "/preflight": None, "/reporte": None,
                   "/update-check": None, "/update-apply": None}
         if self.path == "/":
@@ -675,6 +861,8 @@ class Handler(BaseHTTPRequestHandler):
                          "text/plain; charset=utf-8")
         self.end_headers(); self.wfile.write(body)
     def do_POST(self):
+        if self._is_new_ui():
+            return self._api_or_web()
         text = self.rfile.read(int(self.headers.get("Content-Length", 0))).decode("utf-8")
         if self.path == "/channel-activate":
             import channels as channels_mod
@@ -726,21 +914,72 @@ class Handler(BaseHTTPRequestHandler):
         threading.Thread(target=job, daemon=True).start()
         self.send_response(200); self.end_headers(); self.wfile.write(b"ok")
 
+
+def _start_update_checks():
+    """Revision de actualizaciones al arrancar y periodica (configurable).
+    Solo avisa; descargar/instalar automatico solo si Freddy lo activo
+    en Ajustes (apagado por defecto)."""
+    def _check_once():
+        try:
+            import updater
+            cfg = load_config()
+            settings = updater.load_settings()
+            info = updater.check(cfg.get("update_manifest_url", ""))
+            if info.get("update"):
+                updater._save_state({"available": info.get("version")})
+                ui_log(f"Actualizacion disponible: {info.get('version')} "
+                       f"(tienes {info.get('current')}). Abre Sistema > "
+                       f"Actualizaciones para instalarla en un clic.")
+                try:
+                    import store
+                    store.log_event("", "update_available",
+                                    f"Actualizacion disponible: "
+                                    f"{info.get('version')}")
+                except Exception:
+                    pass
+                if settings.get("auto_install"):
+                    ui_log("Instalacion automatica activada por ti: "
+                           "actualizando...")
+                    ui_log(updater.apply(cfg.get("update_manifest_url", "")))
+            else:
+                updater._save_state({"available": None})
+        except Exception:
+            pass  # sin internet no pasa nada; se reintenta luego
+    def _loop():
+        try:
+            import updater
+            settings = updater.load_settings()
+        except Exception:
+            settings = {}
+        if settings.get("check_on_startup", True):
+            _check_once()
+        while True:
+            time.sleep(3600)
+            try:
+                import updater
+                if updater.should_check(updater.load_settings()):
+                    _check_once()
+            except Exception:
+                pass
+    threading.Thread(target=_loop, daemon=True).start()
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "serve"
     if cmd == "serve":
         try:
             server = ThreadingHTTPServer(("127.0.0.1", 8765), Handler)
         except OSError:
-            print("CreationTube ya esta abierto en otra ventana.")
+            print("CreatorTube ya esta abierto en otra ventana.")
             print("Abre http://127.0.0.1:8765 en tu navegador, o cierra la otra ventana negra y vuelve a correr 2-ABRIR.bat")
             webbrowser.open("http://127.0.0.1:8765")
             sys.exit(0)
-        print("CreationTube abierto en tu navegador: http://127.0.0.1:8765")
+        print("CreatorTube abierto en tu navegador: http://127.0.0.1:8765")
         print("Deja esta ventana abierta mientras creas videos. Ctrl+C para cerrar.")
         # Abrir el navegador DESPUES de que el servidor ya escucha,
         # para que nunca salga "no se puede conectar".
         threading.Timer(0.8, lambda: webbrowser.open("http://127.0.0.1:8765")).start()
+        _start_update_checks()
         server.serve_forever()
     elif cmd == "build":
         build(Path(sys.argv[2]).read_text(encoding="utf-8"))
@@ -750,9 +989,11 @@ if __name__ == "__main__":
         print(preflight())
     elif cmd == "demo-short":
         cfg = load_config(); cfg["voice_engine"] = "demo"; cfg["comfyui_workflow"] = ""
+        cfg["mode"] = "diagnostic"  # demo = diagnostico etiquetado, nunca produccion
         build(DEMO_PACK, cfg, fmt="short", style="documentary")
     elif cmd == "demo":
         cfg = load_config(); cfg["voice_engine"] = "demo"; cfg["comfyui_workflow"] = ""
+        cfg["mode"] = "diagnostic"
         build(DEMO_PACK, cfg)
     else:
         print(__doc__)

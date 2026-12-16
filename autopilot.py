@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Piloto automatico de CreationTube.
+Piloto automatico de CreatorTube (antes CreationTube).
 Cadena completa: investiga nicho -> detecta outlier -> modela titulo en
 otro idioma -> guion original -> video -> (opcional) borrador privado en
 YouTube para que Freddy apruebe. Nunca publica en publico solo.
@@ -21,21 +21,15 @@ from app import build, load_config, slugify
 ROOT = Path(__file__).resolve().parent
 
 def ollama_script(title, lang, minutes=10):
-    """Guion original por escenas con modelo local. None si Ollama no corre."""
-    prompt = f"""Write an ORIGINAL faceless YouTube script in language '{lang}'.
-Title: {title}
-Length: about {minutes} minutes ({minutes*150} words of narration).
-Format exactly:
-# Chapter Name
-[IMG: visual prompt, stickman character Mr. Taro] Narration sentence(s).
-One [IMG:] line per scene, 6-10 seconds of narration each.
-Strong hook in the first 30 seconds. Do not copy any existing video."""
-    body = json.dumps({"model": "llama3.1", "prompt": prompt, "stream": False}).encode()
-    req = urllib.request.Request("http://127.0.0.1:11434/api/generate", data=body,
-                                 headers={"Content-Type": "application/json"})
+    """Guion original por escenas con Ollama local (ollama.py: salida
+    estructurada validada, narracion y prompt visual separados; el JSON
+    crudo nunca llega a la narracion). None si Ollama no corre o el
+    guion no valida tras los reintentos."""
     try:
-        out = json.loads(urllib.request.urlopen(req, timeout=900).read())
-        return out.get("response", "").strip() or None
+        import ollama as ollama_mod
+        result = ollama_mod.generate_script(
+            load_config(), title, lang, minutes=minutes)
+        return result.get("pack_text") or None
     except Exception:
         return None
 
