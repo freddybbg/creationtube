@@ -1,0 +1,33 @@
+{
+  "burn_subtitles": true,
+  "channel": "The Paper Dollar",
+  "comfyui_url": "http://127.0.0.1:8188",
+  "comfyui_workflow": "",
+  "edge_voice_en": "en-US-ChristopherNeural",
+  "edge_voice_es": "es-MX-JorgeNeural",
+  "ffmpeg_path": "ffmpeg",
+  "ffprobe_path": "ffprobe",
+  "fps": 30,
+  "height": 1080,
+  "image_style": "clean flat stickman illustration, Mr. Taro character, bold shapes, high contrast, no text",
+  "language": "en",
+  "music_file": "",
+  "music_volume": 0.08,
+  "piper_exe": "",
+  "piper_model": "",
+  "voice_engine": "auto",
+  "width": 1920,
+  "quality": "gratis",
+  "apis": {
+    "claude_key": "",
+    "claude_model": "claude-haiku-5-5",
+    "elevenlabs_key": "",
+    "elevenlabs_voice_id": "",
+    "elevenlabs_model": "eleven_flash_v2_5",
+    "wavespeed_key": "",
+    "wavespeed_image_model": "bytedance/seedream-v5.5",
+    "higgsfield_key": "",
+    "higgsfield_video_model": "wan-3-0/text-to-video"
+  },
+  "update_manifest_url": "https://raw.githubusercontent.com/freddybbg/creationtube/main/manifest.json"
+}
