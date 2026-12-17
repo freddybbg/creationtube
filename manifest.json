@@ -52,18 +52,7 @@
     "tests/test_06_10_integrations.py",
     "tests/test_11_15_voice_render.py",
     "tests/test_17_20_resume_guards.py",
-    "tests/test_21_25_persistence_api_security.py",
-    "docs/screenshots/channels.png",
-    "docs/screenshots/costs.png",
-    "docs/screenshots/dashboard.png",
-    "docs/screenshots/health.png",
-    "docs/screenshots/models.png",
-    "docs/screenshots/notifications.png",
-    "docs/screenshots/projects.png",
-    "docs/screenshots/queue.png",
-    "docs/screenshots/studio.png",
-    "docs/screenshots/styles.png",
-    "docs/screenshots/updates.png"
+    "tests/test_21_25_persistence_api_security.py"
   ],
   "sha256": {
     "app.py": "01ecee700a16b7f5720e1621fb6fd27a2e788a779448552bd78ee325e69fea9c",
