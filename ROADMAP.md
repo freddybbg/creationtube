@@ -183,3 +183,48 @@ requisitos adicionales 16 dic 2026 (nombre CreatorTube, Centro de
 actualizaciones Fase 1, módulos roadmap asignados arriba). Las
 especificaciones "OmniCreator/ViralFlow" quedaron como referencia; el
 producto es CreatorTube.
+
+## MASTER UPGRADE PLAN (revision externa ChatGPT, 16 dic 2026 noche)
+Vision: sistema integral de canales (investigacion -> marca -> guion ->
+produccion -> QC -> publicacion -> analitica -> optimizacion), local-first
+en RTX 3060 12GB, APIs pagadas opcionales y nunca sin autorizacion.
+Tres modos sobre UN backend: Express (3 etapas tipo Tres Clicks),
+Professional (control por escena tipo OmniTube) y AI Autopilot.
+Modulos futuros por fase (ver plan completo en el reporte general):
+- Fase 1 Core Stability: PRUEBA 1 video real 60-90s (8-12 escenas),
+  PRUEBA 2 video largo 7-8 min 50+ escenas con metricas e interrupcion/
+  reanudacion, PRUEBA 3 personaje consistente en 10 escenas,
+  PRUEBA 4 actualizaciones 1 clic sin perdida. <- ESTAMOS AQUI
+- Fase 1.5 Express & Characters: modo Express, Character Studio,
+  consistencia visual (semilla fija NO basta como evidencia).
+- Fase 2 Professional Production: Wan, voz profesional (ElevenLabs),
+  edicion, subtitulos dinamicos, miniaturas.
+- Fase 3 Content Intelligence: Global Niche Radar, Competitor
+  Intelligence, Smart Topic Bank, Content Gap Finder, Hook Doctor,
+  AI Channel Launcher.
+- Fase 4 AI Director & Automation: director conversacional con
+  herramientas reales y confirmaciones, Brand Memory por canal,
+  Series Creator, Night Production, colas persistentes, Autopilot.
+- Fase 5 Publishing: YouTube OAuth oficial, subida privada por defecto,
+  plantillas de descripcion por canal intocables, sin contrasenas.
+- Fase 6 Growth Engine: analitica, Channel Health Doctor, experimentos.
+Reglas permanentes: solo botones reales; estados IMPLEMENTED AND
+VERIFIED / NOT VERIFIED / PARTIAL / PENDING / BLOCKED / FAILED;
+actualizaciones GitHub 1 clic con respaldo, integridad y rollback;
+nunca claves en el repo publico; modelar no copiar; sin promesas de
+vistas/ingresos/monetizacion.
+
+## EXPLAINER STUDIO + WHY UNFOLDED (17 dic 2026)
+Nuevo canal Why Unfolded ("Look closer. Learn why.", EN-US, Education,
+paleta #101A31/#00DDE0/#FFB000/#F7F8FA, largos 6-10 min, Shorts 40-60s).
+Reutilizable hoy: motor por escenas, FLUX local, voz, subtitulos, NVENC,
+perfiles de canal, investigacion, QC, actualizaciones 1 clic.
+IMPLEMENTED (5.2.3): perfil Why Unfolded + 6 estilos explainer reales
+(hybrid-educational-documentary, 3d-educational-explainer,
+engineering-explainer, how-things-work, animated-infographics,
+cinematic-macro-documentary) que cambian prompt/composicion/ritmo.
+PENDING (no simulado): Intelligent Visual Director automatico,
+Technical Visualization por codigo (etiquetas/flechas exactas, Manim/
+Blender), animacion 3D real vs apariencia 3D, Wan verificado,
+Fact-Checking Engine con fuentes, Thumbnail Engine x3, Retention Engine.
+Prueba: "Why Do Tires Have Tiny Rubber Hairs?" 60-90s antes del largo.

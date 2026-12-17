@@ -48,6 +48,17 @@ SEEDS = [
                  "En pausa hasta terminar la prueba de 10 videos de The Paper Dollar.",
         "active": 0,
     },
+    {
+        "id": "why-unfolded", "name": "Why Unfolded",
+        "language": "en", "niche": "Education: Everyday Science, Hidden Engineering, How Things Work, Human Body, History of Inventions, What If?",
+        "fmt": "long", "style": "hybrid-educational-documentary", "quality": "gratis",
+        "voice": "Natural US English narration", "cadence": "Largos 6-10 min, Shorts 40-60 s",
+        "rules": "Look closer. Learn why. Explainer Studio: precision primero, "
+                 "fuentes verificadas en la descripcion, miniaturas honestas de "
+                 "2-4 palabras, paleta Midnight Navy #101A31 / Turquoise #00DDE0 / "
+                 "Amber #FFB000 / White #F7F8FA. Modelar, nunca copiar.",
+        "active": 0,
+    },
 ]
 
 BASE_FIELDS = ["id", "name", "language", "niche", "fmt", "style", "quality",
@@ -89,12 +100,14 @@ def _ensure_schema(conn):
         if field not in existing:
             conn.execute(
                 f"ALTER TABLE channels ADD COLUMN {field} TEXT DEFAULT ''")
-    if conn.execute("SELECT COUNT(*) FROM channels").fetchone()[0] == 0:
+    have = {r[0] for r in conn.execute("SELECT id FROM channels")}
+    missing = [s for s in SEEDS if s["id"] not in have]
+    if missing:
         conn.executemany(
             f"INSERT INTO channels ({','.join(FIELDS)}) "
             f"VALUES ({','.join('?' * len(FIELDS))})",
             [[s.get(f, "" if f != "active" else 0) for f in FIELDS]
-             for s in SEEDS])
+             for s in missing])
 
 
 def _to_dict(row):

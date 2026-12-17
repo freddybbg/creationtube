@@ -1,5 +1,5 @@
 {
-  "version": "5.2.2",
+  "version": "5.2.3",
   "channel": "stable",
   "base_url": "https://raw.githubusercontent.com/freddybbg/creationtube/main",
   "files": [
@@ -59,7 +59,7 @@
     "app.py": "01ecee700a16b7f5720e1621fb6fd27a2e788a779448552bd78ee325e69fea9c",
     "api.py": "f950e9d17f0dea6c52f830aece1629ef73b6ed378d455c9fc17c9ef1f0931571",
     "autopilot.py": "a437066b271d44885b2dfc58fbea048c8a4780ae257d114d9b67ca4b4d70899f",
-    "channels.py": "1c4e31d6a2f869f187fbfaeb991b2351898e317e31bdec11e26dfdc3af3b9eee",
+    "channels.py": "1d35ed0085ed50d66b3c746e5cb09909fcf3ce7cc7f31e3604a2d4ed3500cafe",
     "comfyui.py": "4bfce5ba1a3cc8d96f50935291bea754e30cd74e747b7e82f8d2dae46460a24a",
     "diagnostico.py": "5cbb2eccbbe4a6ef321685941aaf1c92c661e5647b490a6a963fe1dde02c6e6c",
     "guards.py": "326999700386d9b828b56b8b2bb726cfeb7d97166a7d337d030dfd63349d84a7",
@@ -71,10 +71,10 @@
     "render.py": "ed485a815df683340977d64cf97564343148d34db5ee3030d840e64aeb09e2b6",
     "research.py": "d79f50866dc49c9ce3128c666c2a30e755c76173da84b1a4e39a90ea08e03398",
     "store.py": "b87dea85d829b8f2f7863c5c8f8c5b1ae110e367741c1e3efcad7cfbbdd2193a",
-    "styles.py": "99a838ea4d398a214f9066d942af56b00281f3f8e00d986d1d900096e59774f5",
+    "styles.py": "37b25f799ace5f056d7b6198c3b5b2e4ff6b98fb013d6c1f2f85a5998a65db12",
     "updater.py": "b918259e4223e03e61cd4082114e0206053fed69dfadf3cd6166d682dd50faa9",
     "voice.py": "01a8847490a2f89d9872e43603ee4cd0194f1cd67e56e1f60f3c1a9b227455f5",
-    "ROADMAP.md": "12ca83b875188542e290930cd5e7fd522b241f771f212dae179b8dc08197321a",
+    "ROADMAP.md": "f58dab895e91c79ed1e57c1ec3edd2b31d6680f12289f0af72ac78daa85b53a8",
     "CHANGELOG.md": "62440a09f548ed4c4d5f5d31ef6bb6231a632f85d3e9a65dc0f06304e89c2d3f",
     "LEEME-PRIMERO.md": "a4801083917bb77935e3f8c546661e1c02ff0b5a58375af921aced53808b1e37",
     "WINDOWS_SETUP.md": "ea3b748ad44e7f5f11fe46572b2fd396cc6cccc6ca5493ca14d31ef7d27a3fc7",
@@ -92,7 +92,7 @@
     "2-ABRIR.bat": "6231dda73c9da0fccc5aca73e10b78914c783310d00071826c4a5a887d02a55a",
     "3-DIAGNOSTICO.bat": "6176124650caeedfb6a09e7fa87b7ea38aeb349c82e038ad5712742ab3b541d8",
     "ejemplo-pack.md": "f3e8fcdc370343a01755ef3ccab140262aeab73d06955cb42f013c6354e46a94",
-    "version.json": "5c7b4fc085ebe2c042aa87ff7543d2d4b281e5f53cd5e735fa9df4aab6045db0",
+    "version.json": "5bceacd792d9eb8cdfdb20f8caeae5296cd77588fb0bdfe0108ea26a8ddb55c2",
     "web/app.css": "2ada0f01444806370a995699adb4a17c0a1afebe208625625457fa753e99cfdd",
     "web/app.js": "0efdbc4ea0e55cc7c5c380008f7712a64f9027a122f26263bd654e023b103423",
     "web/i18n.js": "cb060d84cfaf2c7c383ca29ea1351063429ffda02d03ef3fdcb74f35ef0be7eb",
@@ -120,7 +120,7 @@
     "workflows/klein_api.json": "dc9ade01f36bc2ee725fd78ded809ac0e2ab37399a41002ad13bb98052b2d2cf"
   },
   "size_bytes": 4476046,
-  "notes": "El diagnostico ahora genera 1 imagen FLUX real (mamut) para probar la Fase 1 en tu PC.",
+  "notes": "Explainer Studio base: canal Why Unfolded + 6 estilos educativos reales.",
   "released_at": "2026-12-16",
   "min_version": "5.1.3",
   "min_python": "3.10"
