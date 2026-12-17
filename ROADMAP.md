@@ -59,6 +59,45 @@ integración IA local, guardas de producción, render real y pruebas.
 - [ ] Verificación en la PC de Freddy: arranque Windows, FLUX real,
       Ollama real, NVENC real, voz edge-tts/Windows (ver PHASE_1_REPORT.md)
 
+## Fase 1.5 — Modo Fácil "3 clics" (idea modelada de Tres Clicks, 16 dic 2026)
+No toca la Fase 1 ni se construye antes de probarla en la PC de Freddy.
+Objetivo medible: de abrir la app a iniciar el render en menos de 2 minutos,
+con 3 clics principales y cero términos técnicos. El Modo Pro (7 pasos)
+queda intacto detrás de un botón.
+- **Inicio con 2 botones grandes:** "Crear video fácil" (por defecto) y
+  "Modo Pro". Canal activo ya seleccionado, sin reconfigurar cada vez.
+- **Clic 1 — Elegir tema:** tarjetas de temas recomendados hoy para ese
+  canal (título modelado, por qué funciona con datos, duración y estilo),
+  botón "Dame otros temas" y opción "Tengo mi tema". Nunca página en blanco.
+- **Banco de temas vivo por canal:** ~30 temas con estado
+  nuevo/usado/descartado, fuente y enlace, ángulo cambiado, puntuación de
+  oportunidad y saturación en el idioma destino; no repite temas usados.
+  Se siembra a mano al inicio y lo alimenta el Viral Opportunity Radar
+  (Fase 3) con el filtro de canal ganador: idioma poco saturado,
+  1.000–100.000 subs, ≥3 videos >100.000 vistas, canal <90 días.
+- **Recetas por canal:** cada canal guarda su receta completa (idioma, voz,
+  personaje, estilo visual, duración, formato, subtítulos, música y reglas
+  SEO, p. ej. Finvora sin precios). En Modo Fácil todo viene preseleccionado.
+- **Clic 2 — Revisar y aprobar (única revisión):** título editable, muestra
+  de voz de 10 segundos, personaje/estilo con vista previa y concepto de
+  miniatura, todo ya elegido; botones "Cambiar" solo si Freddy quiere.
+  Personaje con muestras: generar 4 opciones, aprobar 1 y guardarla
+  (descriptor/semilla/referencia) para reusarla con consistencia.
+- **Clic 3 — Crear video:** chequeo invisible previo (ComfyUI/Ollama/voz/
+  disco); si falta algo, un solo mensaje en español simple con la acción
+  exacta ("Abre OmniTube y vuelve"), nunca códigos de error. Progreso en
+  lenguaje simple con % y tiempo estimado según su PC, pausar y continuar
+  después reanudando solo las escenas faltantes.
+- **Paquete listo al terminar:** ver el video, miniatura en tamaño celular,
+  botones para copiar título/descripción/etiquetas/comentario fijado y
+  checklist de revisión en una pantalla (título, miniatura, guion, sincronía
+  voz-imagen, originalidad). Nada se publica sin su aprobación.
+- Después, en su fase: aprobación desde el teléfono en red local y cola
+  "hazme 3 videos esta semana" desde el banco de temas (Fase 4); el
+  lanzador de canal nuevo pegando el link del canal modelo va en Fase 3.
+- Prueba de aceptación en su PC: video corto de 3 escenas y luego uno
+  completo, solo con los 3 clics, cerrando y reabriendo a mitad de render.
+
 ## Fase 2 — Professional Visual Production
 - Clips IA con Wan local (image-to-video/text-to-video) verificados en su PC
 - **Long Video to Shorts Engine** (extracción narrativa, hooks propios,
@@ -96,11 +135,37 @@ integración IA local, guardas de producción, render real y pruebas.
 - Producción por lotes, calendario de contenido, scheduler, colas
   persistentes multi-canal, Smart Resource Manager programado
 
-## Fase 5 — Publishing and Distribution
-- Publicación con APIs oficiales (YouTube, Shorts, TikTok, Instagram,
-  Facebook), OAuth con permisos mínimos, privado por defecto, revisión
-  humana configurable; cumplimiento y divulgación sintética antes de publicar
+## Fase 5 — Publishing and Distribution (meta final de automatización)
+Confirmado por Freddy el 16 dic 2026: la idea principal al final es que
+CreatorTube **se conecte a sus canales de YouTube** (The Paper Dollar,
+Finvora o cualquier canal suyo) para cerrar la automatización completa:
+investigar → crear → subir → programar → medir, sin subir a mano.
+- **Conectar canal con la API oficial de YouTube** (OAuth de Google, él
+  inicia sesión y autoriza; la herramienta nunca pide ni guarda su
+  contraseña de Google). Varios canales conectados a la vez, cada uno con
+  su receta, banco de temas y calendario. Permisos mínimos, tokens solo
+  en su PC, desconectar en un clic.
+- Subida automática del video terminado con título, descripción,
+  etiquetas, miniatura, subtítulos y lista de reproducción; programación
+  de fecha/hora de publicación (privado hasta la hora elegida).
+- **Plantilla de descripción bloqueada por canal:** la IA escribe solo la
+  parte del video (resumen/capítulos) y la herramienta agrega siempre, sin
+  poder quitarlo ni reescribirlo, el bloque fijo de ese canal. Finvora:
+  su bloque de productos digitales (Digistore24 + ebook en Winnerfy +
+  creditguidehub.com) con su regla de ningún precio en la descripción.
+  The Paper Dollar: plantilla propia por crear (historias de dinero,
+  suscripción, aviso educativo; no copiar el bloque de crédito de Finvora).
+  Igual para etiquetas base, comentario fijado y enlaces por canal.
+- **Niveles de automatización por canal, elegidos por Freddy:**
+  1) Manual: crea el video y él sube; 2) Semi: sube en privado y él
+  aprueba antes de publicar; 3) Autopilot: sube y programa solo, tras
+  pasar QC y cumplimiento. El nivel 3 solo se activa por canal cuando
+  la calidad ya esté probada en su PC; nada se publica sin esa activación.
+- Cumplimiento y divulgación de contenido sintético antes de publicar;
+  registro de cada subida (canal, video, hora, enlace) y reintento seguro
+  sin duplicar videos si la conexión se corta.
 - Exportaciones del Long Video to Shorts Engine a cada plataforma
+  (TikTok/Instagram/Facebook con sus APIs oficiales, después de YouTube).
 
 ## Fase 6 — Analytics and Growth
 - **YouTube Channel Intelligence Center** (APIs oficiales, permisos

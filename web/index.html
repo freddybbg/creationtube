@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CreatorTube — Centro de mando</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="bg-orbs" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span></div>
+<div id="diag-banner" class="diag-banner" hidden></div>
+<div class="layout">
+  <aside id="sidebar" class="sidebar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26"><defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs><rect x="2" y="5" width="20" height="14" rx="5" fill="none" stroke="url(#bg1)" stroke-width="2"/><path d="M10 9.5v5l4.5-2.5z" fill="url(#bg1)"/></svg>
+      </div>
+      <div class="brand-text">Creator<span>Tube</span><small id="brand-sub">Fase 1 · local en tu PC</small></div>
+      <button id="collapse-btn" class="icon-btn" title="Contraer menú" aria-label="Contraer menú">‹</button>
+    </div>
+    <nav id="nav" aria-label="Módulos"></nav>
+    <div class="side-foot">
+      <div id="side-status" class="side-status">…</div>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar glass">
+      <button id="menu-btn" class="icon-btn only-small" aria-label="Menú">☰</button>
+      <div class="top-title"><h1 id="page-title">Panel</h1><p id="page-sub"></p></div>
+      <div class="top-actions">
+        <span id="mode-pill" class="pill mode-prod"></span>
+        <div class="seg" role="group" aria-label="Idioma / Language">
+          <button id="lang-es" class="seg-btn">ES</button>
+          <button id="lang-en" class="seg-btn">EN</button>
+        </div>
+        <button id="theme-btn" class="ghost-btn" title="Tema claro/oscuro">◐</button>
+        <button id="top-bell" class="ghost-btn" title="Notificaciones" aria-label="Notificaciones">🔔<span id="bell-badge" class="bell-badge" hidden></span></button>
+        <button id="top-update" class="ghost-btn"></button>
+      </div>
+    </header>
+    <section id="view" class="view" aria-live="polite"></section>
+    <footer class="foot" id="foot"></footer>
+  </main>
+</div>
+<div id="toast" class="toast" hidden></div>
+<div id="modal-root"></div>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

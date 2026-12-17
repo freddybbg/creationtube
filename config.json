@@ -19,6 +19,7 @@
   "width": 1920,
   "quality": "gratis",
   "apis": {
+    "enabled": false,
     "claude_key": "",
     "claude_model": "claude-haiku-5-5",
     "elevenlabs_key": "",
@@ -29,5 +30,25 @@
     "higgsfield_key": "",
     "higgsfield_video_model": "wan-3-0/text-to-video"
   },
-  "update_manifest_url": "https://raw.githubusercontent.com/freddybbg/creationtube/main/manifest.json"
+  "update_manifest_url": "https://raw.githubusercontent.com/freddybbg/creationtube/main/manifest.json",
+  "mode": "production",
+  "render_profile": "balanced",
+  "encoder": "auto",
+  "loudnorm": false,
+  "subtitle_style": {},
+  "custom_image_style": "",
+  "ollama_url": "http://127.0.0.1:11434",
+  "ollama_model": "",
+  "ollama_temperature": 0.7,
+  "ollama_num_ctx": 0,
+  "ollama_timeout_s": 900,
+  "comfyui_free_after": false,
+  "updates": {
+    "channel": "stable",
+    "check_on_startup": true,
+    "check_interval_hours": 24,
+    "auto_download": false,
+    "auto_install": false,
+    "last_check": ""
+  }
 }
