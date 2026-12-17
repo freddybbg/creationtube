@@ -489,6 +489,8 @@ def substitute_workflow(wf, prompt, seed=0, width=None, height=None,
 
 def _resolve_workflow(cfg, workflow):
     source = workflow if workflow is not None else (cfg or {}).get("comfyui_workflow", "")
+    if not source and (ROOT / "workflows" / "klein_api.json").exists():
+        source = str(ROOT / "workflows" / "klein_api.json")
     if not source:
         raise ComfyUIError(
             "Falta configurar el workflow FLUX (klein_api.json). Exportalo "
