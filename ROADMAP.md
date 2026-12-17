@@ -153,8 +153,10 @@ investigar → crear → subir → programar → medir, sin subir a mano.
   poder quitarlo ni reescribirlo, el bloque fijo de ese canal. Finvora:
   su bloque de productos digitales (Digistore24 + ebook en Winnerfy +
   creditguidehub.com) con su regla de ningún precio en la descripción.
-  The Paper Dollar: plantilla propia por crear (historias de dinero,
-  suscripción, aviso educativo; no copiar el bloque de crédito de Finvora).
+  The Paper Dollar: plantilla propia en borrador
+  (`research/paper-dollar-description-template.md`, pendiente su aprobación;
+  historias de dinero, suscripción, aviso educativo; no copiar el bloque de
+  crédito de Finvora).
   Igual para etiquetas base, comentario fijado y enlaces por canal.
 - **Niveles de automatización por canal, elegidos por Freddy:**
   1) Manual: crea el video y él sube; 2) Semi: sube en privado y él
