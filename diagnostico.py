@@ -257,6 +257,25 @@ def _mini_render_lines(cfg):
     ]
 
 
+def _flux_image_lines(cfg):
+    """Genera UNA imagen FLUX real con ComfyUI (prueba de Fase 1)."""
+    import comfyui
+    out = ROOT / "output" / "diagnostico-prueba" / "flux-prueba.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    info = comfyui.generate_image(
+        cfg,
+        "cinematic photo of a woolly mammoth walking through a snowy "
+        "ice age valley at sunset, dramatic light, ultra detailed",
+        out, seed=42, width=1280, height=720, timeout_s=600)
+    return [
+        "IMAGEN FLUX REAL GENERADA EN TU PC: OK",
+        f"Archivo: {out} ({out.stat().st_size} bytes)",
+        f"Procedencia: {info}",
+        "Abre esa imagen: si ves el mamut en la nieve, FLUX esta "
+        "conectado y la Fase 1 queda probada.",
+    ]
+
+
 def _updater_lines(cfg):
     import updater
     status = updater.status(cfg.get("update_manifest_url", ""))
@@ -332,6 +351,8 @@ def run_diagnostico(sin_render=False, salida=None):
     else:
         _section(lines, "7. MINI RENDER DE PRUEBA (3 escenas, diagnostico)",
                  lambda: _mini_render_lines(cfg))
+    _section(lines, "7B. IMAGEN FLUX REAL (1 imagen, OmniTube abierto)",
+             lambda: _flux_image_lines(cfg))
     _section(lines, "8. ACTUALIZACIONES (solo estado, no instala nada)",
              lambda: _updater_lines(cfg))
     lines.append("")

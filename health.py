@@ -429,7 +429,8 @@ def _probe_config(cfg, ollama_models):
     wf = cfg.get("comfyui_workflow", "")
     if wf and not Path(str(wf)).exists():
         issues.append(f"comfyui_workflow apunta a un archivo que no existe: {wf}")
-    if not wf:
+    if not wf and not (Path(__file__).parent / "workflows" /
+                       "klein_api.json").exists():
         issues.append("comfyui_workflow vacio: sin workflow FLUX exportado "
                       "(klein_api.json) no hay imagenes IA reales")
     if bool(cfg.get("piper_exe")) != bool(cfg.get("piper_model")):
