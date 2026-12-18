@@ -1,5 +1,5 @@
 {
-  "version": "5.2.3",
+  "version": "5.2.4",
   "channel": "stable",
   "base_url": "https://raw.githubusercontent.com/freddybbg/creationtube/main",
   "files": [
@@ -71,10 +71,10 @@
     "render.py": "ed485a815df683340977d64cf97564343148d34db5ee3030d840e64aeb09e2b6",
     "research.py": "d79f50866dc49c9ce3128c666c2a30e755c76173da84b1a4e39a90ea08e03398",
     "store.py": "b87dea85d829b8f2f7863c5c8f8c5b1ae110e367741c1e3efcad7cfbbdd2193a",
-    "styles.py": "37b25f799ace5f056d7b6198c3b5b2e4ff6b98fb013d6c1f2f85a5998a65db12",
+    "styles.py": "4e91f75b2dd4bca45633536d6087486572b8cc2f24a2c255b9bac21d22c95020",
     "updater.py": "b918259e4223e03e61cd4082114e0206053fed69dfadf3cd6166d682dd50faa9",
     "voice.py": "01a8847490a2f89d9872e43603ee4cd0194f1cd67e56e1f60f3c1a9b227455f5",
-    "ROADMAP.md": "f58dab895e91c79ed1e57c1ec3edd2b31d6680f12289f0af72ac78daa85b53a8",
+    "ROADMAP.md": "a38d4fb738497940a8aa6ad68417dd252d5cf332b739814e5c6ec45ba1d4fa99",
     "CHANGELOG.md": "62440a09f548ed4c4d5f5d31ef6bb6231a632f85d3e9a65dc0f06304e89c2d3f",
     "LEEME-PRIMERO.md": "a4801083917bb77935e3f8c546661e1c02ff0b5a58375af921aced53808b1e37",
     "WINDOWS_SETUP.md": "ea3b748ad44e7f5f11fe46572b2fd396cc6cccc6ca5493ca14d31ef7d27a3fc7",
@@ -92,7 +92,7 @@
     "2-ABRIR.bat": "6231dda73c9da0fccc5aca73e10b78914c783310d00071826c4a5a887d02a55a",
     "3-DIAGNOSTICO.bat": "6176124650caeedfb6a09e7fa87b7ea38aeb349c82e038ad5712742ab3b541d8",
     "ejemplo-pack.md": "f3e8fcdc370343a01755ef3ccab140262aeab73d06955cb42f013c6354e46a94",
-    "version.json": "5bceacd792d9eb8cdfdb20f8caeae5296cd77588fb0bdfe0108ea26a8ddb55c2",
+    "version.json": "4aab51b910cf68ffb962268f8adaf741f38ba91591570cc931bf61a5c4f9e915",
     "web/app.css": "2ada0f01444806370a995699adb4a17c0a1afebe208625625457fa753e99cfdd",
     "web/app.js": "0efdbc4ea0e55cc7c5c380008f7712a64f9027a122f26263bd654e023b103423",
     "web/i18n.js": "cb060d84cfaf2c7c383ca29ea1351063429ffda02d03ef3fdcb74f35ef0be7eb",
@@ -120,7 +120,7 @@
     "workflows/klein_api.json": "dc9ade01f36bc2ee725fd78ded809ac0e2ab37399a41002ad13bb98052b2d2cf"
   },
   "size_bytes": 4476046,
-  "notes": "Explainer Studio base: canal Why Unfolded + 6 estilos educativos reales.",
+  "notes": "Correccion: los 6 estilos Explainer Studio ahora aparecen en la lista de estilos.",
   "released_at": "2026-12-16",
   "min_version": "5.1.3",
   "min_python": "3.10"

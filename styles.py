@@ -451,6 +451,7 @@ def list_styles(include_aliases=False):
     """Los 22 estilos de Freddy (para GET /api/styles). Con
     include_aliases=True agrega tambien los ids historicos."""
     styles = [dict(STYLES[sid]) for sid in FREDDY_STYLE_IDS]
+    styles += [dict(s) for s in _EXPLAINER]
     if include_aliases:
         styles += [dict(s) for sid, s in STYLES.items()
                    if sid not in FREDDY_STYLE_IDS]
