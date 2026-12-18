@@ -212,8 +212,13 @@ def legacy_image_provider(cfg, scene, out_png, idx):
         except Exception:
             raise
     workflow = cfg.get("comfyui_workflow", "")
-    if workflow and Path(workflow).exists():
-        _comfyui_image(cfg, prompt, Path(out_png), 1000 + idx)
+    default_wf = ROOT / "workflows" / "klein_api.json"
+    if (workflow and Path(workflow).exists()) or default_wf.exists():
+        import comfyui as _comfy
+        _comfy.generate_image(cfg, prompt, Path(out_png),
+                              seed=1000 + idx,
+                              width=int(cfg.get("width", 1280)),
+                              height=int(cfg.get("height", 720)))
         return "comfyui"
     return None
 
