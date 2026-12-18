@@ -19,6 +19,9 @@ un prompt con comillas o saltos de linea no puede romper el workflow.
 """
 import copy
 import json
+import os
+import subprocess
+import sys
 import threading
 import time
 import urllib.error
@@ -487,6 +490,64 @@ def substitute_workflow(wf, prompt, seed=0, width=None, height=None,
 
 # ---------------------------------------------------------------- generacion
 
+def _comfyui_alive(cfg):
+    try:
+        _get_json(_base(cfg) + "/system_stats", timeout=3)
+        return True
+    except Exception:
+        return False
+
+
+def _find_comfyui(cfg):
+    """Busca la instalacion de ComfyUI en la PC (la que instalo OmniTube)."""
+    candidates = []
+    configured = (cfg or {}).get("comfyui_path", "")
+    if configured:
+        candidates.append(Path(configured))
+    home = Path.home()
+    for base in (home, home / "Documents", home / "OneDrive" / "Documents",
+                 Path("C:/"), Path("D:/")):
+        for name in ("ComfyUI", "OmniTube/ComfyUI", "omnitube/ComfyUI",
+                     "ComfyUI_windows_portable/ComfyUI"):
+            candidates.append(base / name)
+    for cand in candidates:
+        if (cand / "main.py").exists():
+            return cand
+    return None
+
+
+def ensure_comfyui_running(cfg, wait_s=120):
+    """CreatorTube actua solo: si ComfyUI no responde, lo arranca el mismo
+    desde la instalacion existente en la PC y espera a que este listo.
+    OmniTube ya no necesita estar abierto."""
+    if _comfyui_alive(cfg):
+        return True
+    folder = _find_comfyui(cfg)
+    if folder is None:
+        raise ComfyUIError(
+            "ComfyUI no esta encendido y no encontre su carpeta en tu PC. "
+            "Abre OmniTube una vez o pon la ruta en config.json -> "
+            "comfyui_path. Despues CreatorTube lo arranca solo.")
+    pythons = [folder.parent / "python_embeded" / "python.exe",
+               folder / "venv" / "Scripts" / "python.exe",
+               Path(sys.executable)]
+    python = next((str(p) for p in pythons if p.exists()), sys.executable)
+    kwargs = {"cwd": str(folder),
+              "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+    if os.name == "nt":
+        kwargs["creationflags"] = 0x00000008 | 0x00000200  # detached
+    subprocess.Popen([python, "main.py", "--listen", "127.0.0.1",
+                      "--port", "8188"], **kwargs)
+    deadline = time.time() + wait_s
+    while time.time() < deadline:
+        if _comfyui_alive(cfg):
+            return True
+        time.sleep(3)
+    raise ComfyUIError(
+        "Arranque ComfyUI pero no respondio en 2 minutos. Revisa que "
+        "ningun otro programa este usando el puerto 8188.")
+
+
 def _resolve_workflow(cfg, workflow):
     source = workflow if workflow is not None else (cfg or {}).get("comfyui_workflow", "")
     if not source and (ROOT / "workflows" / "klein_api.json").exists():
@@ -580,6 +641,7 @@ def generate_image(cfg, prompt, out_png, seed=0, width=1280, height=720,
         if out_png.strip():
             prompt = f"{prompt}, {out_png.strip()}"
         out_png = ROOT / "output" / "imagen-suelta.png"
+    ensure_comfyui_running(cfg)
     wf_raw, wf_name = _resolve_workflow(cfg, workflow)
     check = validate_workflow(wf_raw, cfg=cfg, check_server=True)
     if not check["valid"]:
