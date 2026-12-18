@@ -228,3 +228,9 @@ Technical Visualization por codigo (etiquetas/flechas exactas, Manim/
 Blender), animacion 3D real vs apariencia 3D, Wan verificado,
 Fact-Checking Engine con fuentes, Thumbnail Engine x3, Retention Engine.
 Prueba: "Why Do Tires Have Tiny Rubber Hairs?" 60-90s antes del largo.
+
+## INSTALADOR TIPO APP (despues, acordado 17 dic 2026)
+CreatorTube-Setup.exe estilo OmniTube: escanea requisitos de la PC
+(GPU/VRAM/RAM/Python/ComfyUI/Ollama/FFmpeg), instala lo que falte,
+icono en Escritorio, ventana de app propia sin ventana negra.
+Mismo motor y actualizaciones GitHub 1 clic. Despues de validar motor.
