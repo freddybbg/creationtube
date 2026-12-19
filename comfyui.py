@@ -498,21 +498,81 @@ def _comfyui_alive(cfg):
         return False
 
 
-def _find_comfyui(cfg):
-    """Busca la instalacion de ComfyUI en la PC (la que instalo OmniTube)."""
-    candidates = []
-    configured = (cfg or {}).get("comfyui_path", "")
-    if configured:
-        candidates.append(Path(configured))
+_COMFYUI_PATH_FILE = ROOT / "comfyui_path.txt"
+_SKIP_DIRS = {"node_modules", ".git", "__pycache__", "windows", "system32",
+              "site-packages", "models", "output", "temp"}
+
+
+def _is_comfyui_folder(path):
+    return (path / "main.py").exists() and (
+        (path / "comfy").is_dir() or (path / "models").is_dir()
+        or path.name.lower() == "comfyui")
+
+
+def _search_roots(cfg):
+    roots = [Path(p) for p in (cfg or {}).get("comfyui_search_roots", [])]
+    if roots:
+        return roots
     home = Path.home()
-    for base in (home, home / "Documents", home / "OneDrive" / "Documents",
-                 Path("C:/"), Path("D:/")):
-        for name in ("ComfyUI", "OmniTube/ComfyUI", "omnitube/ComfyUI",
-                     "ComfyUI_windows_portable/ComfyUI"):
-            candidates.append(base / name)
-    for cand in candidates:
-        if (cand / "main.py").exists():
-            return cand
+    roots = [ROOT.parent, ROOT.parent.parent, home, home / "Documents",
+             home / "OneDrive", home / "OneDrive" / "Documents",
+             home / "Desktop", home / "OneDrive" / "Desktop"]
+    for env in ("LOCALAPPDATA", "APPDATA", "ProgramFiles",
+                "ProgramFiles(x86)", "ProgramData"):
+        if os.environ.get(env):
+            roots.append(Path(os.environ[env]))
+    roots += [Path("C:/"), Path("D:/")]
+    seen, unique = set(), []
+    for root in roots:
+        key = str(root).lower()
+        if key not in seen:
+            seen.add(key)
+            unique.append(root)
+    return unique
+
+
+def _find_comfyui(cfg):
+    """Busca la instalacion de ComfyUI en la PC (la que instalo OmniTube).
+
+    OmniTube puede instalarlo fuera de Documentos (AppData, Program
+    Files, su propia carpeta), asi que ademas de las rutas conocidas se
+    hace una busqueda acotada en profundidad buscando una carpeta
+    ComfyUI con main.py. La ruta encontrada se recuerda en
+    comfyui_path.txt para no buscar de nuevo."""
+    configured = (cfg or {}).get("comfyui_path", "")
+    if configured and (Path(configured) / "main.py").exists():
+        return Path(configured)
+    try:
+        remembered = _COMFYUI_PATH_FILE.read_text(
+            encoding="utf-8").strip()
+    except OSError:
+        remembered = ""
+    if remembered and (Path(remembered) / "main.py").exists():
+        return Path(remembered)
+    names = ("ComfyUI", "OmniTube/ComfyUI", "omnitube/ComfyUI",
+             "ComfyUI_windows_portable/ComfyUI", "OmniTube",
+             "Programs/OmniTube/ComfyUI", "Programs/ComfyUI")
+    roots = _search_roots(cfg)
+    for base in roots:
+        for name in names:
+            cand = base / name
+            if _is_comfyui_folder(cand):
+                return cand
+    # Busqueda acotada: maximo 4 niveles bajo cada raiz, sin entrar en
+    # carpetas pesadas (modelos, site-packages...).
+    for base in roots:
+        if not base.is_dir():
+            continue
+        base_depth = len(base.parts)
+        for dirpath, dirnames, filenames in os.walk(base):
+            depth = len(Path(dirpath).parts) - base_depth
+            dirnames[:] = [d for d in dirnames
+                           if d.lower() not in _SKIP_DIRS]
+            if depth >= 4:
+                dirnames[:] = []
+            if (Path(dirpath).name.lower() == "comfyui"
+                    and "main.py" in filenames):
+                return Path(dirpath)
     return None
 
 
@@ -525,27 +585,53 @@ def ensure_comfyui_running(cfg, wait_s=120):
     folder = _find_comfyui(cfg)
     if folder is None:
         raise ComfyUIError(
-            "ComfyUI no esta encendido y no encontre su carpeta en tu PC. "
-            "Abre OmniTube una vez o pon la ruta en config.json -> "
-            "comfyui_path. Despues CreatorTube lo arranca solo.")
+            "ComfyUI no esta encendido y no encontre su carpeta en tu PC "
+            "tras buscar en AppData, Documentos, Escritorio y las carpetas "
+            "de OmniTube. Mandame una foto de donde esta instalada la "
+            "carpeta ComfyUI y dejo la ruta guardada para que CreatorTube "
+            "lo arranque solo siempre.")
+    try:
+        _COMFYUI_PATH_FILE.write_text(str(folder), encoding="utf-8")
+    except OSError:
+        pass
     pythons = [folder.parent / "python_embeded" / "python.exe",
+               folder / "python_embeded" / "python.exe",
                folder / "venv" / "Scripts" / "python.exe",
+               folder / ".venv" / "Scripts" / "python.exe",
+               folder.parent / "venv" / "Scripts" / "python.exe",
+               folder.parent / ".venv" / "Scripts" / "python.exe",
                Path(sys.executable)]
     python = next((str(p) for p in pythons if p.exists()), sys.executable)
-    kwargs = {"cwd": str(folder),
-              "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+    # El arranque queda registrado: si falla, el log dice por que en vez
+    # de un error generico tras 2 minutos de espera.
+    log_path = ROOT / "comfyui-arranque.log"
+    try:
+        log = open(log_path, "ab")
+        log.write(("\n--- CreatorTube arranca ComfyUI: %s con %s ---\n"
+                   % (folder, python)).encode("utf-8", "replace"))
+        log.flush()
+    except OSError:
+        log = subprocess.DEVNULL
+    kwargs = {"cwd": str(folder), "stdout": log, "stderr": log}
     if os.name == "nt":
         kwargs["creationflags"] = 0x00000008 | 0x00000200  # detached
-    subprocess.Popen([python, "main.py", "--listen", "127.0.0.1",
-                      "--port", "8188"], **kwargs)
+    proc = subprocess.Popen([python, "main.py", "--listen", "127.0.0.1",
+                             "--port", "8188"], **kwargs)
     deadline = time.time() + wait_s
     while time.time() < deadline:
         if _comfyui_alive(cfg):
             return True
+        if proc.poll() is not None:
+            raise ComfyUIError(
+                "ComfyUI se cerro al arrancar (codigo %s). El detalle "
+                "quedo en comfyui-arranque.log, en la carpeta de "
+                "CreatorTube; mandame ese archivo y lo resuelvo."
+                % proc.returncode)
         time.sleep(3)
     raise ComfyUIError(
         "Arranque ComfyUI pero no respondio en 2 minutos. Revisa que "
-        "ningun otro programa este usando el puerto 8188.")
+        "ningun otro programa este usando el puerto 8188. El detalle "
+        "quedo en comfyui-arranque.log.")
 
 
 def _resolve_workflow(cfg, workflow):
@@ -641,8 +727,8 @@ def generate_image(cfg, prompt, out_png, seed=0, width=1280, height=720,
         if out_png.strip():
             prompt = f"{prompt}, {out_png.strip()}"
         out_png = ROOT / "output" / "imagen-suelta.png"
-    ensure_comfyui_running(cfg)
     wf_raw, wf_name = _resolve_workflow(cfg, workflow)
+    ensure_comfyui_running(cfg)
     check = validate_workflow(wf_raw, cfg=cfg, check_server=True)
     if not check["valid"]:
         raise ComfyUIError("Workflow no valido: " + " | ".join(check["errors"]))

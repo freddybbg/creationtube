@@ -1,5 +1,5 @@
 {
-  "version": "5.2.6",
+  "version": "5.2.7",
   "channel": "stable",
   "base_url": "https://raw.githubusercontent.com/freddybbg/creationtube/main",
   "files": [
@@ -60,7 +60,7 @@
     "api.py": "f950e9d17f0dea6c52f830aece1629ef73b6ed378d455c9fc17c9ef1f0931571",
     "autopilot.py": "a437066b271d44885b2dfc58fbea048c8a4780ae257d114d9b67ca4b4d70899f",
     "channels.py": "1d35ed0085ed50d66b3c746e5cb09909fcf3ce7cc7f31e3604a2d4ed3500cafe",
-    "comfyui.py": "821368ac6319033f005444afa118f701cab3e0a200fbf191dba718e45accc52e",
+    "comfyui.py": "a6b981434b59ddbc6fe2066ab1cbb0c90ea90e1e552392c950386c6bfb96635a",
     "diagnostico.py": "5cbb2eccbbe4a6ef321685941aaf1c92c661e5647b490a6a963fe1dde02c6e6c",
     "guards.py": "326999700386d9b828b56b8b2bb726cfeb7d97166a7d337d030dfd63349d84a7",
     "health.py": "10dffdd0e3c25bd0db198a2c83e4e42052ce13f0f660b7e850c82d97f6264c94",
@@ -92,7 +92,7 @@
     "2-ABRIR.bat": "6231dda73c9da0fccc5aca73e10b78914c783310d00071826c4a5a887d02a55a",
     "3-DIAGNOSTICO.bat": "6176124650caeedfb6a09e7fa87b7ea38aeb349c82e038ad5712742ab3b541d8",
     "ejemplo-pack.md": "f3e8fcdc370343a01755ef3ccab140262aeab73d06955cb42f013c6354e46a94",
-    "version.json": "5a15c4c6da366b3623a67472e9b6be34940cca0ef0b4298db3ed50dc0ac94ef4",
+    "version.json": "332e12b4bc44aa2a5e2c781bb226d71a352243645ae53a6f833a9f689c3dc316",
     "web/app.css": "2ada0f01444806370a995699adb4a17c0a1afebe208625625457fa753e99cfdd",
     "web/app.js": "0efdbc4ea0e55cc7c5c380008f7712a64f9027a122f26263bd654e023b103423",
     "web/i18n.js": "cb060d84cfaf2c7c383ca29ea1351063429ffda02d03ef3fdcb74f35ef0be7eb",
@@ -120,7 +120,7 @@
     "workflows/klein_api.json": "dc9ade01f36bc2ee725fd78ded809ac0e2ab37399a41002ad13bb98052b2d2cf"
   },
   "size_bytes": 4476046,
-  "notes": "CreatorTube actua solo: si ComfyUI esta apagado, lo arranca el mismo. OmniTube ya no necesita estar abierto.",
+  "notes": "Arranque autonomo reforzado: busca ComfyUI en AppData, Program Files, Escritorio, OneDrive y carpetas de OmniTube, recuerda la ruta y registra el arranque.",
   "released_at": "2026-12-16",
   "min_version": "5.1.3",
   "min_python": "3.10"
