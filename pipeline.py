@@ -200,8 +200,11 @@ def legacy_image_provider(cfg, scene, out_png, idx):
     # formato por escena, consistencia). Se puede apagar con
     # cfg["director"]=False.
     if cfg.get("director", True):
-        import director as _director
-        prompt = _director.smart_prompt(scene)
+        try:
+            import director as _director
+            prompt = _director.smart_prompt(scene)
+        except Exception:
+            prompt = scene["prompt"]
     else:
         prompt = styles_mod.build_image_prompt(
             cfg.get("style", "stickman"), scene["prompt"], cfg) \

@@ -35,7 +35,7 @@ STAGING = ROOT / ".update-staging"
 
 # Archivos de codigo que una actualizacion puede reemplazar (lista blanca).
 CODE_FILES = [
-    "app.py", "api.py", "autopilot.py", "channels.py", "comfyui.py",
+    "app.py", "api.py", "autopilot.py", "channels.py", "director.py", "comfyui.py",
     "diagnostico.py", "guards.py", "health.py", "ollama.py", "pipeline.py",
     "providers.py", "qc.py", "render.py", "research.py", "store.py",
     "styles.py", "updater.py", "voice.py",
