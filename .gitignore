@@ -1,0 +1,7 @@
+config.local.json
+*.db
+output/
+.update-staging/
+backups/
+__pycache__/
+*.log

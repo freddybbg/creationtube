@@ -1,5 +1,5 @@
 {
-  "version": "5.3.6",
+  "version": "5.4.0",
   "channel": "stable",
   "base_url": "https://raw.githubusercontent.com/freddybbg/creationtube/main",
   "files": [
@@ -54,10 +54,11 @@
     "tests/test_17_20_resume_guards.py",
     "tests/test_21_25_persistence_api_security.py",
     "workflows/klein_api.json",
-    "director.py"
+    "director.py",
+    ".gitignore"
   ],
   "sha256": {
-    "app.py": "01ecee700a16b7f5720e1621fb6fd27a2e788a779448552bd78ee325e69fea9c",
+    "app.py": "f0d94972045b991224bb1d4a6429ad9a96c39d4c97b2a1d5a6c44d8cac7611eb",
     "api.py": "71c70b83846a1b8fdb8964a574e8174e49580089015d5ddc22d243af5c71ecb4",
     "autopilot.py": "a437066b271d44885b2dfc58fbea048c8a4780ae257d114d9b67ca4b4d70899f",
     "channels.py": "1d35ed0085ed50d66b3c746e5cb09909fcf3ce7cc7f31e3604a2d4ed3500cafe",
@@ -73,7 +74,7 @@
     "research.py": "d79f50866dc49c9ce3128c666c2a30e755c76173da84b1a4e39a90ea08e03398",
     "store.py": "b87dea85d829b8f2f7863c5c8f8c5b1ae110e367741c1e3efcad7cfbbdd2193a",
     "styles.py": "4e91f75b2dd4bca45633536d6087486572b8cc2f24a2c255b9bac21d22c95020",
-    "updater.py": "33442145eea42fb4c93708d0b5068bba273f126c29fc70328da95b18789f357c",
+    "updater.py": "69aeb685b7a1bbd3d599543e2c106b027bf9706b0e01578836c376c9a5080ede",
     "voice.py": "01a8847490a2f89d9872e43603ee4cd0194f1cd67e56e1f60f3c1a9b227455f5",
     "ROADMAP.md": "a38d4fb738497940a8aa6ad68417dd252d5cf332b739814e5c6ec45ba1d4fa99",
     "CHANGELOG.md": "62440a09f548ed4c4d5f5d31ef6bb6231a632f85d3e9a65dc0f06304e89c2d3f",
@@ -93,9 +94,9 @@
     "2-ABRIR.bat": "6231dda73c9da0fccc5aca73e10b78914c783310d00071826c4a5a887d02a55a",
     "3-DIAGNOSTICO.bat": "6176124650caeedfb6a09e7fa87b7ea38aeb349c82e038ad5712742ab3b541d8",
     "ejemplo-pack.md": "f3e8fcdc370343a01755ef3ccab140262aeab73d06955cb42f013c6354e46a94",
-    "version.json": "85a864268d492274b9de00db07cdd1576533fe862d6b8d0351ff049743582ed7",
+    "version.json": "9689d2002e0bae9be77a559f9c510c94d34b60b6338db67c82fce19c412dd418",
     "web/app.css": "2ada0f01444806370a995699adb4a17c0a1afebe208625625457fa753e99cfdd",
-    "web/app.js": "c0c92d25629f2a3eff12dd25ef5c86d536b455b3dd04c68e5f06c8bb85b3a97a",
+    "web/app.js": "08f626889920220934c500f23b377aed187bb82ff0bcb751f9a53fe85e4921db",
     "web/i18n.js": "cb060d84cfaf2c7c383ca29ea1351063429ffda02d03ef3fdcb74f35ef0be7eb",
     "web/index.html": "62fa7328aafdf1c8f316273a816c189640f2c78daf2b1f94c4b1cab8ff794a21",
     "workflows/README.md": "625cddd2800378a6dbefe267c554c3bb3d560f1cbeb49a53f488bfeebb2da8d6",
@@ -119,10 +120,11 @@
     "docs/screenshots/styles.png": "8c06bb188addc8a979dc3742de698a36462065dc1b64cf3ae6c20f6d54cd0e2d",
     "docs/screenshots/updates.png": "43e685a4ef6c4d868a65caf9d6452503f8e27a8bac38ded2d103ee3678c53e24",
     "workflows/klein_api.json": "dc9ade01f36bc2ee725fd78ded809ac0e2ab37399a41002ad13bb98052b2d2cf",
-    "director.py": "c98c2c2859732d6c9055b11f3f2942d35616672bf2d0a778989db697358bc747"
+    "director.py": "c98c2c2859732d6c9055b11f3f2942d35616672bf2d0a778989db697358bc747",
+    ".gitignore": "f485a02ba78d901d9f0f729f17b7c741efa5b44e7204e79dd041255f7d2942e3"
   },
   "size_bytes": 4476046,
-  "notes": "Solo acepta el ComfyUI con FLUX.2 completo, verifica el encendido antes de generar y Salud dice apagado no perdido.",
+  "notes": "Fase A seguridad: token de sesion anti-peticiones ajenas, claves en config.local.json fuera del repo, manifiesto sin hashes rechazado.",
   "released_at": "2026-12-16",
   "min_version": "5.1.3",
   "min_python": "3.10"

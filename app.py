@@ -10,7 +10,7 @@ Uso:
   python app.py queue            # procesar todo lo que haya en queue/
   python app.py demo             # video de prueba sin internet ni ComfyUI
 """
-import contextlib, importlib.util, json, os, re, shutil, subprocess, sys, threading, time, urllib.request, uuid, wave, webbrowser
+import contextlib, importlib.util, json, os, re, secrets, shutil, subprocess, sys, threading, time, urllib.request, uuid, wave, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -74,11 +74,43 @@ def _resolve_ffmpeg(cfg):
         pass
     return p or "ffmpeg"
 
+LOCAL_CONFIG_PATH = ROOT / "config.local.json"
+_KEY_FIELDS = ("elevenlabs_key", "wavespeed_key", "higgsfield_key",
+               "claude_key", "api_key", "token")
+
+def _migrate_keys_to_local():
+    """A2: las claves viven en config.local.json (nunca en el repo)."""
+    try:
+        if not CONFIG_PATH.exists():
+            return
+        data = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+        moved = {}
+        for k in list(data):
+            if any(k.endswith(f) or k == f for f in _KEY_FIELDS) and data[k]:
+                moved[k] = data.pop(k)
+        apis = data.get("apis") or {}
+        for k in list(apis):
+            if "key" in k and apis[k]:
+                moved.setdefault("apis", {})[k] = apis.pop(k)
+        if moved:
+            local = {}
+            if LOCAL_CONFIG_PATH.exists():
+                local = json.loads(LOCAL_CONFIG_PATH.read_text(encoding="utf-8"))
+            local.update(moved)
+            LOCAL_CONFIG_PATH.write_text(json.dumps(local, indent=2), encoding="utf-8")
+            CONFIG_PATH.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    except Exception as e:
+        print(f"[aviso] migracion de claves: {e}")
+
 def load_config():
+    _migrate_keys_to_local()
     cfg = dict(DEFAULTS)
     if CONFIG_PATH.exists():
         try: cfg.update(json.loads(CONFIG_PATH.read_text(encoding="utf-8")))
         except Exception as e: print(f"[aviso] config.json no se pudo leer: {e}")
+    if LOCAL_CONFIG_PATH.exists():
+        try: cfg.update(json.loads(LOCAL_CONFIG_PATH.read_text(encoding="utf-8")))
+        except Exception as e: print(f"[aviso] config.local.json no se pudo leer: {e}")
     for section in ("apis", "updates"):
         merged = dict(DEFAULTS.get(section) or {})
         merged.update(cfg.get(section) or {})
@@ -778,8 +810,32 @@ def update_apply_text():
     except Exception as e:
         return f"No pude actualizar ({e}). Tu version actual sigue intacta."
 
+SESSION_TOKEN = secrets.token_urlsafe(32)
+_ALLOWED_HOSTS = {"127.0.0.1:8765", "localhost:8765"}
+_ALLOWED_ORIGINS = {"http://127.0.0.1:8765", "http://localhost:8765"}
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
+
+    def _guard(self):
+        """A1: token + Origin/Referer + Host (anti DNS rebinding)."""
+        host = self.headers.get("Host", "")
+        if host not in _ALLOWED_HOSTS:
+            return False
+        origin = self.headers.get("Origin") or self.headers.get("Referer", "")
+        if origin and not any(origin.startswith(o) for o in _ALLOWED_ORIGINS):
+            return False
+        if self.command in ("POST", "PUT", "DELETE"):
+            return secrets.compare_digest(
+                self.headers.get("X-CreatorTube-Token", ""), SESSION_TOKEN)
+        return True
+
+    def _forbidden(self):
+        body = b'{"error":"403","detail_es":"Peticion rechazada por seguridad."}'
+        self.send_response(403)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers(); self.wfile.write(body)
 
     def _api_or_web(self):
         """Interfaz nueva (web/) + API JSON (api.py). Las rutas anteriores
@@ -813,6 +869,9 @@ class Handler(BaseHTTPRequestHandler):
                     status, ctype, data = 404, "text/plain", b"no encontrado"
             else:
                 status, data = 200, f.read_bytes()
+                if f.name == "index.html":
+                    data = data.replace(b"</head>",
+                        f'<meta name="ct-token" content="{SESSION_TOKEN}"></head>'.encode())
                 ctype = mimetypes.guess_type(f.name)[0] or "text/html"
                 if ctype.startswith("text/") or "javascript" in ctype:
                     ctype += "; charset=utf-8"
@@ -828,12 +887,18 @@ class Handler(BaseHTTPRequestHandler):
             "/", "/index.html", "/app.css", "/app.js", "/i18n.js")
 
     def do_PUT(self):
+        if not self._guard():
+            return self._forbidden()
         self._api_or_web()
 
     def do_DELETE(self):
+        if not self._guard():
+            return self._forbidden()
         self._api_or_web()
 
     def do_GET(self):
+        if not self._guard():
+            return self._forbidden()
         if self._is_new_ui():
             return self._api_or_web()
         routes = {"/": PAGE, "/preflight": None, "/reporte": None,
@@ -861,6 +926,8 @@ class Handler(BaseHTTPRequestHandler):
                          "text/plain; charset=utf-8")
         self.end_headers(); self.wfile.write(body)
     def do_POST(self):
+        if not self._guard():
+            return self._forbidden()
         if self._is_new_ui():
             return self._api_or_web()
         text = self.rfile.read(int(self.headers.get("Content-Length", 0))).decode("utf-8")

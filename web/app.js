@@ -11,8 +11,9 @@ const state = { screen: "dashboard", project: null, scenes: [], step: 1,
   channels: [], styles: [], settings: null, pollTimer: null, presetFormat: null };
 
 async function api(method, path, body) {
+  const tok = (document.querySelector('meta[name="ct-token"]') || {}).content || "";
   const r = await fetch(path, { method,
-    headers: body ? {"Content-Type": "application/json"} : undefined,
+    headers: {"Content-Type": "application/json", "X-CreatorTube-Token": tok},
     body: body ? JSON.stringify(body) : undefined });
   const ctype = r.headers.get("content-type") || "";
   const data = ctype.includes("json") ? await r.json().catch(() => ({}))

@@ -35,7 +35,7 @@ STAGING = ROOT / ".update-staging"
 
 # Archivos de codigo que una actualizacion puede reemplazar (lista blanca).
 CODE_FILES = [
-    "app.py", "api.py", "autopilot.py", "channels.py", "director.py", "comfyui.py",
+    "app.py", "api.py", "autopilot.py", "channels.py", "director.py", ".gitignore", "comfyui.py",
     "diagnostico.py", "guards.py", "health.py", "ollama.py", "pipeline.py",
     "providers.py", "qc.py", "render.py", "research.py", "store.py",
     "styles.py", "updater.py", "voice.py",
@@ -217,7 +217,7 @@ def check(manifest_url, channel=None):
             "base_url": m.get("base_url", ""),
             "files": [f for f in m.get("files", []) if _is_allowed(f)],
             "sha256": m.get("sha256", {}) or {},
-            "integrity": "sha256" if m.get("sha256") else "none",
+            "integrity": "sha256" if m.get("sha256") else "sin-hashes-rechazado",
             "min_version": m.get("min_version", ""),
             "min_python": m.get("min_python", "")}
     if manifest_channel == "beta" and channel != "beta":
