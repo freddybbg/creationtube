@@ -567,7 +567,11 @@ def _find_comfyui(cfg):
     if remembered and (Path(remembered) / "main.py").exists() \
             and _has_flux_models(remembered):
         return Path(remembered)
-    names = ("ComfyUI", "OmniTube/ComfyUI", "omnitube/ComfyUI",
+    # Ruta real de Freddy (foto OmniTube 20 dic): D:\ComfyUI_Root\ComfyUI
+    for cand in (Path("D:/ComfyUI_Root/ComfyUI"), Path("C:/ComfyUI_Root/ComfyUI")):
+        if _is_comfyui_folder(cand) and _has_flux_models(cand):
+            return cand
+    names = ("ComfyUI", "ComfyUI_Root/ComfyUI", "OmniTube/ComfyUI", "omnitube/ComfyUI",
              "ComfyUI_windows_portable/ComfyUI", "OmniTube",
              "Programs/OmniTube/ComfyUI", "Programs/ComfyUI")
     roots = _search_roots(cfg)
