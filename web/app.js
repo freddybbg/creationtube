@@ -566,14 +566,17 @@ async function renderStep() {
             ${sc.image_url?`<img src="${sc.image_url}" style="width:160px;border-radius:10px">`:"<span class='pill'>pendiente</span>"}
             <div><b>Escena ${sc.index+1}</b> · ${esc(sc.format)} ${sc.image_ready?"✅":"⏳"}<br>
             <small>${esc(sc.narration)}</small><br>
-            <button class="ghost-btn" data-regen="${sc.id}">↻ Regenerar imagen</button></div></div>`).join("");
+            ${sc.regen&&sc.regen.status==="generando"?`<span class="pill">⏳ Generando imagen nueva… puede tardar 1-3 min, no cierres</span><br>`:""}
+            ${sc.regen&&sc.regen.status==="error"?`<span class="pill">❌ ${esc(sc.regen.msg||"Error al regenerar")} Tu imagen anterior sigue intacta.</span><br>`:""}
+            ${sc.regen&&sc.regen.status==="lista"?`<span class="pill">✅ Imagen nueva lista</span><br>`:""}
+            <button class="ghost-btn" data-regen="${sc.id}" ${sc.regen&&sc.regen.status==="generando"?"disabled":""}>↻ Regenerar imagen</button></div></div>`).join("");
         box.querySelectorAll("[data-regen]").forEach(b=>b.onclick=async()=>{
           await api("POST", `/api/scenes/${b.dataset.regen}/regenerate`, {what:"image"}).catch(fail);
           toast("Regenerando escena…"); setTimeout(refreshProd, 4000);
         });
       } catch(e) { box.textContent = "—"; }
     };
-    refreshProd(); setInterval(refreshProd, 8000);
+    refreshProd(); setInterval(refreshProd, 4000); setInterval(refreshLog, 4000);
     $("#produce-btn").onclick = async () => {
       const steps = [["voice", "#st-voice"], ["images", "#st-images"], ["render", "#st-render"]]
         .filter(([, s]) => $(s).checked).map(([v]) => v);

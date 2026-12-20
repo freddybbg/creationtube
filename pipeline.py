@@ -223,7 +223,7 @@ def legacy_image_provider(cfg, scene, out_png, idx):
     if (workflow and Path(workflow).exists()) or default_wf.exists():
         import comfyui as _comfy
         _comfy.generate_image(cfg, prompt, Path(out_png),
-                              seed=1000 + idx,
+                              seed=int(cfg.get('regen_seed') or (1000 + idx)),
                               width=int(cfg.get("width", 1280)),
                               height=int(cfg.get("height", 720)))
         return "comfyui"
@@ -648,7 +648,8 @@ def regenerate_scene(scene_id, what="both", cfg=None, image_provider=None,
     cfg["mode"] = mode
     proj_dir = Path(project["output_dir"])
     wav, png, mp4 = _scene_paths(proj_dir, scene["idx"])
-    mp4.unlink(missing_ok=True)
+    # NO borrar mp4/png todavia: si la regeneracion falla, el original
+    # (prueba de regresion) queda intacto. Se invalida al tener exito.
     store.invalidate_asset(project["id"], "scene_video", scene_id=scene_id,
                            db_path=db_path)
     result = {"scene_id": scene_id, "what": what}
@@ -661,23 +662,36 @@ def regenerate_scene(scene_id, what="both", cfg=None, image_provider=None,
                            scene_id=scene_id, db_path=db_path)
         result["voice"] = res
     if what in ("image", "both"):
+        provider = image_provider or legacy_image_provider
+        # Generar a temporal con semilla nueva cada vez (misma semilla +
+        # mismo prompt = misma imagen); reemplazar solo si sale valida.
+        import time as _time
+        cfg = dict(cfg); cfg["regen_seed"] = int(_time.time()) % 1000000
+        tmp_png = png.with_name(png.stem + ".regen-tmp.png")
+        tmp_png.unlink(missing_ok=True)
+        try:
+            source = provider(cfg, scene, tmp_png, scene["idx"])
+            if not source:
+                if mode == "diagnostic":
+                    source = placeholder_image(cfg, scene["prompt"],
+                                              scene["chapter"], tmp_png, scene["idx"])
+                else:
+                    raise PipelinePaused(
+                        "No hay proveedor real de imagenes conectado; la "
+                        "imagen no se regenero con placeholder en produccion. "
+                        "Tu imagen original quedo intacta.",
+                        project_id=project["id"], step="images")
+            guards.validate_asset_provenance(source, "image", mode)
+            if not _valid_png(tmp_png):
+                raise PipelineError("La imagen regenerada salio danada; "
+                                    "tu imagen original quedo intacta.")
+        except Exception:
+            tmp_png.unlink(missing_ok=True)
+            raise
+        tmp_png.replace(png)
+        mp4.unlink(missing_ok=True)
         store.invalidate_asset(project["id"], "image", scene_id=scene_id,
                                db_path=db_path)
-        png.unlink(missing_ok=True)
-        provider = image_provider or legacy_image_provider
-        source = provider(cfg, scene, png, scene["idx"])
-        if not source:
-            if mode == "diagnostic":
-                source = placeholder_image(cfg, scene["prompt"],
-                                          scene["chapter"], png, scene["idx"])
-            else:
-                raise PipelinePaused(
-                    "No hay proveedor real de imagenes conectado; la "
-                    "imagen no se regenero con placeholder en produccion.",
-                    project_id=project["id"], step="images")
-        guards.validate_asset_provenance(source, "image", mode)
-        if not _valid_png(png):
-            raise PipelineError("La imagen regenerada salio danada.")
         store.upsert_asset(project["id"], "image", png, source=source,
                            scene_id=scene_id, db_path=db_path)
         result["image_source"] = source

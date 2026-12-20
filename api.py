@@ -34,6 +34,9 @@ _CANCEL_EVENTS = {}
 _UPDATE_PROGRESS = {"phase": "inactivo", "percent": 0, "message": "",
                     "running": False, "result": "", "needs_restart": False}
 _NOTIFICATIONS_READ = set()
+# Regeneracion por escena: una a la vez (ComfyUI/GPU), estado visible.
+_REGEN_LOCK = threading.Lock()
+_REGEN_STATE = {}  # scene_id -> {status: generando|lista|error, msg}
 
 CHANNEL_EXTRA = ["logo", "banner", "audience", "visual_identity",
                  "script_style", "duration", "subtitle_format",
@@ -1279,12 +1282,22 @@ def _route(method, path, seg, query, data, cfg):
             what = data.get("what", "both")
             pipe = _mod("pipeline")
             if pipe is not None and hasattr(pipe, "regenerate_scene"):
+                if _REGEN_STATE.get(sid, {}).get("status") == "generando":
+                    return _json(202, {"ok": True, "msg_es":
+                                       "Esa escena ya se esta generando; espera."})
+                _REGEN_STATE[sid] = {"status": "generando",
+                                     "msg": "Generando imagen nueva..."}
                 def regen():
-                    try:
-                        pipe.regenerate_scene(sid, what=what, cfg=cfg, log=_log)
-                        _log(f"Escena regenerada ({what}): {sid}")
-                    except Exception as e:
-                        _log(f"ERROR regenerando escena {sid}: {e}")
+                    with _REGEN_LOCK:  # una escena a la vez en la GPU
+                        try:
+                            pipe.regenerate_scene(sid, what=what, cfg=cfg, log=_log)
+                            _REGEN_STATE[sid] = {"status": "lista",
+                                                 "msg": "Imagen nueva lista."}
+                            _log(f"Escena regenerada ({what}): {sid}")
+                        except Exception as e:
+                            _REGEN_STATE[sid] = {"status": "error",
+                                                 "msg": str(e)}
+                            _log(f"ERROR regenerando escena {sid}: {e}")
                 threading.Thread(target=regen, daemon=True).start()
                 return _json(202, {"ok": True, "msg_es":
                                    "Regenerando en segundo plano; revisa el log."})
@@ -1314,6 +1327,7 @@ def _route(method, path, seg, query, data, cfg):
                          "format": d.get("format", ""),
                          "prompt": d.get("prompt", sc.get("prompt", "")),
                          "image_ready": has,
+                         "regen": _REGEN_STATE.get(sc.get("id"), {}),
                          "image_url": ("/api/assets/" + img.resolve().relative_to((ROOT / "output").resolve()).as_posix() + f"?v={int(img.stat().st_mtime)}") if has and str(img.resolve()).startswith(str((ROOT / "output").resolve())) else None})
         disks = []
         for label, path in (("proyectos", str(out or ROOT)), ("sistema", str(ROOT))):
