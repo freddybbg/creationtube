@@ -598,12 +598,31 @@ def _find_comfyui(cfg):
     return None
 
 
+def _running_has_flux(cfg):
+    """El ComfyUI encendido tiene el VAE de FLUX.2 en su inventario?"""
+    try:
+        import urllib.request as _u
+        with _u.urlopen(_base(cfg) + "/object_info/VAELoader", timeout=5) as r:
+            data = json.loads(r.read().decode("utf-8", "replace"))
+        vaes = data["VAELoader"]["input"]["required"]["vae_name"][0]
+        return any("flux2-vae" in str(v) for v in vaes)
+    except Exception:
+        return False
+
 def ensure_comfyui_running(cfg, wait_s=120):
     """CreatorTube actua solo: si ComfyUI no responde, lo arranca el mismo
     desde la instalacion existente en la PC y espera a que este listo.
     OmniTube ya no necesita estar abierto."""
-    if _comfyui_alive(cfg):
+    if _comfyui_alive(cfg) and _running_has_flux(cfg):
         return True
+    # Si el encendido es el equivocado (sin FLUX), arrancar el correcto
+    # en el puerto 8189 y trabajar con ese, sin cerrar nada de Freddy.
+    port = "8188"
+    if _comfyui_alive(cfg):
+        port = "8189"
+        cfg["comfyui_url"] = "http://127.0.0.1:8189"
+        if _comfyui_alive(cfg) and _running_has_flux(cfg):
+            return True
     folder = _find_comfyui(cfg)
     if folder is None:
         raise ComfyUIError(
@@ -638,7 +657,7 @@ def ensure_comfyui_running(cfg, wait_s=120):
     if os.name == "nt":
         kwargs["creationflags"] = 0x00000008 | 0x00000200  # detached
     proc = subprocess.Popen([python, "main.py", "--listen", "127.0.0.1",
-                             "--port", "8188"], **kwargs)
+                             "--port", port], **kwargs)
     deadline = time.time() + wait_s
     while time.time() < deadline:
         if _comfyui_alive(cfg):
