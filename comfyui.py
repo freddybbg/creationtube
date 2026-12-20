@@ -531,6 +531,23 @@ def _search_roots(cfg):
     return unique
 
 
+def _has_flux_models(folder):
+    """True si esa instalacion de ComfyUI tiene los modelos FLUX de Freddy
+    (hay PCs con mas de un ComfyUI y solo uno tiene los modelos)."""
+    try:
+        folder = Path(folder)
+        vae = folder / "models" / "vae"
+        if vae.is_dir() and any("flux" in f.name.lower() for f in vae.iterdir()):
+            return True
+        for sub in ("diffusion_models", "unet", "checkpoints"):
+            d = folder / "models" / sub
+            if d.is_dir() and any("flux" in f.name.lower() for f in d.iterdir()):
+                return True
+    except OSError:
+        pass
+    return False
+
+
 def _find_comfyui(cfg):
     """Busca la instalacion de ComfyUI en la PC (la que instalo OmniTube).
 
@@ -547,7 +564,8 @@ def _find_comfyui(cfg):
             encoding="utf-8").strip()
     except OSError:
         remembered = ""
-    if remembered and (Path(remembered) / "main.py").exists():
+    if remembered and (Path(remembered) / "main.py").exists() \
+            and _has_flux_models(remembered):
         return Path(remembered)
     names = ("ComfyUI", "OmniTube/ComfyUI", "omnitube/ComfyUI",
              "ComfyUI_windows_portable/ComfyUI", "OmniTube",
@@ -556,7 +574,7 @@ def _find_comfyui(cfg):
     for base in roots:
         for name in names:
             cand = base / name
-            if _is_comfyui_folder(cand):
+            if _is_comfyui_folder(cand) and _has_flux_models(cand):
                 return cand
     # Busqueda acotada: maximo 4 niveles bajo cada raiz, sin entrar en
     # carpetas pesadas (modelos, site-packages...).
