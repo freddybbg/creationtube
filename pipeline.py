@@ -204,7 +204,12 @@ def legacy_image_provider(cfg, scene, out_png, idx):
             import director as _director
             prompt = _director.smart_prompt(scene)
         except Exception:
-            prompt = scene["prompt"]
+            prompt = ("photorealistic, " + scene["prompt"] +
+                      ", natural true-to-life colors of every object, "
+                      "black rubber stays black, channel palette only in "
+                      "background and ambient light, never tint the main "
+                      "object, realistic materials, physically plausible "
+                      "geometry, no deformed objects, no text, no watermark")
     else:
         prompt = styles_mod.build_image_prompt(
             cfg.get("style", "stickman"), scene["prompt"], cfg) \
