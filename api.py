@@ -1305,7 +1305,7 @@ def _route(method, path, seg, query, data, cfg):
         done = 0
         rows = []
         for i, sc in enumerate(scenes):
-            img = out / "scenes" / f"scene-{i+1:03d}.png"
+            img = out / "scenes" / f"{i:03d}.png"
             has = img.exists()
             done += 1 if has else 0
             d = board["scenes"][i] if i < len(board["scenes"]) else {}
@@ -1314,7 +1314,7 @@ def _route(method, path, seg, query, data, cfg):
                          "format": d.get("format", ""),
                          "prompt": d.get("prompt", sc.get("prompt", "")),
                          "image_ready": has,
-                         "image_url": ("/api/assets/" + img.resolve().relative_to((ROOT / "output").resolve()).as_posix()) if has and str(img.resolve()).startswith(str((ROOT / "output").resolve())) else None})
+                         "image_url": ("/api/assets/" + img.resolve().relative_to((ROOT / "output").resolve()).as_posix() + f"?v={int(img.stat().st_mtime)}") if has and str(img.resolve()).startswith(str((ROOT / "output").resolve())) else None})
         disks = []
         for label, path in (("proyectos", str(out or ROOT)), ("sistema", str(ROOT))):
             try:
