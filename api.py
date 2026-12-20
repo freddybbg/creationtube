@@ -1291,6 +1291,48 @@ def _route(method, path, seg, query, data, cfg):
             return _pendiente(f"Regenerar {what} de una escena suelta "
                               "(pipeline.py de WS-A)")
 
+
+    # ---- Centro de Produccion (Fase 2)
+    if method == "GET" and len(r) == 3 and r[0] == "projects" and r[2] == "production":
+        import shutil as _shutil
+        project = _get_project(r[1])
+        if not project:
+            return _err(404, "no_encontrado", "Ese proyecto no existe.")
+        scenes = _list_scenes(r[1])
+        director = _mod("director")
+        board = director.storyboard(scenes, project.get("title", "")) if director else {"scenes": []}
+        out = Path(project.get("output_dir") or "")
+        done = 0
+        rows = []
+        for i, sc in enumerate(scenes):
+            img = out / "scenes" / f"scene-{i+1:03d}.png"
+            has = img.exists()
+            done += 1 if has else 0
+            d = board["scenes"][i] if i < len(board["scenes"]) else {}
+            rows.append({"index": i, "id": sc.get("id"),
+                         "narration": sc.get("narration", ""),
+                         "format": d.get("format", ""),
+                         "prompt": d.get("prompt", sc.get("prompt", "")),
+                         "image_ready": has,
+                         "image_url": ("/api/assets/" + img.resolve().relative_to((ROOT / "output").resolve()).as_posix()) if has and str(img.resolve()).startswith(str((ROOT / "output").resolve())) else None})
+        disks = []
+        for label, path in (("proyectos", str(out or ROOT)), ("sistema", str(ROOT))):
+            try:
+                u = _shutil.disk_usage(path)
+                disks.append({"label": label, "path": path,
+                              "free_gb": round(u.free / 1e9, 1),
+                              "total_gb": round(u.total / 1e9, 1)})
+            except Exception:
+                pass
+        return _json(200, {"project": _project_out(project), "scenes": rows,
+                           "anchor": board.get("anchor", ""),
+                           "progress": round(done / max(1, len(scenes)) * 100),
+                           "gpu": _gpu_info(cfg), "ram_gb": _ram_gb(),
+                           "disks": disks,
+                           "storage_cfg": {k: cfg.get(k, "") for k in
+                               ("models_dir", "projects_dir", "cache_dir",
+                                "temp_dir", "exports_dir")}})
+
     # ---- trabajos / cola de render
     if method == "GET" and r == ["jobs"]:
         return _json(200, {"jobs": _list_jobs()})

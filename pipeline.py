@@ -196,10 +196,17 @@ def legacy_image_provider(cfg, scene, out_png, idx):
     modo barato/pro) o ComfyUI con workflow configurado. Devuelve la
     fuente ('wavespeed'|'comfyui') o None si no hay proveedor real.
     NUNCA devuelve placeholder."""
-    prompt = styles_mod.build_image_prompt(
-        cfg.get("style", "stickman"), scene["prompt"], cfg) \
-        if cfg.get("image_prompt_template") else \
-        f"{scene['prompt']}, {cfg.get('image_style', '')}"
+    # Fase 2: AI Video Director + Smart Prompt (colores naturales,
+    # formato por escena, consistencia). Se puede apagar con
+    # cfg["director"]=False.
+    if cfg.get("director", True):
+        import director as _director
+        prompt = _director.smart_prompt(scene)
+    else:
+        prompt = styles_mod.build_image_prompt(
+            cfg.get("style", "stickman"), scene["prompt"], cfg) \
+            if cfg.get("image_prompt_template") else \
+            f"{scene['prompt']}, {cfg.get('image_style', '')}"
     apis = cfg.get("apis") or {}
     if apis.get("enabled") and cfg.get("quality") in ("barato", "pro"):
         try:

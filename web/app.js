@@ -547,6 +547,7 @@ async function renderStep() {
         <button class="ghost-btn" id="export-btn">⬇ publicar.txt</button>
         <button class="ghost-btn" id="queue-btn">⏳ ${t("queue")}</button></div>
       <div id="job-box"></div><div id="qc-box"></div>
+      <h3>🎬 Centro de Producción</h3><div id="prod-box">…</div>
       <h3>Log</h3><pre class="log" id="log-box">…</pre>
     </div>`;
     const refreshLog = async () => {
@@ -554,6 +555,25 @@ async function renderStep() {
       const box = $("#log-box"); if (box) box.textContent = d.lines.slice(-40).join("\n") || "—";
     };
     refreshLog();
+    const refreshProd = async () => {
+      const box = $("#prod-box"); if (!box) return;
+      try {
+        const d = await api("GET", `/api/projects/${p.id}/production`);
+        box.innerHTML = `<div class="progress"><i style="width:${d.progress}%"></i></div>
+          <p><small>${d.progress}% · GPU ${esc(JSON.stringify(d.gpu||{}))} · RAM ${d.ram_gb} GB · ` +
+          (d.disks||[]).map(x=>`${esc(x.label)}: ${x.free_gb} GB libres`).join(" · ") + `</small></p>` +
+          d.scenes.map(sc=>`<div class="row" style="align-items:flex-start">
+            ${sc.image_url?`<img src="${sc.image_url}" style="width:160px;border-radius:10px">`:"<span class='pill'>pendiente</span>"}
+            <div><b>Escena ${sc.index+1}</b> · ${esc(sc.format)} ${sc.image_ready?"✅":"⏳"}<br>
+            <small>${esc(sc.narration)}</small><br>
+            <button class="ghost-btn" data-regen="${sc.id}">↻ Regenerar imagen</button></div></div>`).join("");
+        box.querySelectorAll("[data-regen]").forEach(b=>b.onclick=async()=>{
+          await api("POST", `/api/scenes/${b.dataset.regen}/regenerate`, {what:"image"}).catch(fail);
+          toast("Regenerando escena…"); setTimeout(refreshProd, 4000);
+        });
+      } catch(e) { box.textContent = "—"; }
+    };
+    refreshProd(); setInterval(refreshProd, 8000);
     $("#produce-btn").onclick = async () => {
       const steps = [["voice", "#st-voice"], ["images", "#st-images"], ["render", "#st-render"]]
         .filter(([, s]) => $(s).checked).map(([v]) => v);
