@@ -44,6 +44,9 @@ function statusPill(s) {
     pendiente: "", warn: "warn" };
   return `<span class="pill ${map[s] || ""}">${esc(s || t("pending"))}</span>`;
 }
+const ESTADO_ES = { missing: "apagado (arranca solo)", connected: "conectado",
+  available: "disponible", listo: "listo", error: "error" };
+const estadoEs = s => ESTADO_ES[s] || s || "";
 function dot(s) { return `<span class="dot ${esc(s || "pendiente")}"></span>`; }
 function emptyBox(msg) { return `<div class="empty">${esc(msg)}</div>`; }
 function loading() { $("#view").innerHTML = `<div class="empty">${t("loading")}</div>`; }
