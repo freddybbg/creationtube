@@ -189,7 +189,9 @@ def load_state():
 
 # ---------------- Revision ----------------
 def _fetch_manifest(manifest_url):
-    raw = urllib.request.urlopen(manifest_url, timeout=15).read()
+    import time as _t
+    sep = "&" if "?" in manifest_url else "?"
+    raw = urllib.request.urlopen(f"{manifest_url}{sep}t={int(_t.time())}", timeout=15).read()
     return json.loads(raw.decode("utf-8"))
 
 
@@ -320,7 +322,8 @@ def _stage(info, progress=None):
         if progress:
             progress("descargando", int(100 * i / max(1, len(files))),
                      f"Descargando {rel}")
-        data = urllib.request.urlopen(f"{base}/{rel}", timeout=60).read()
+        import time as _t2
+        data = urllib.request.urlopen(f"{base}/{rel}?t={int(_t2.time())}", timeout=60).read()
         expected = hashes.get(rel)
         if expected:
             actual = hashlib.sha256(data).hexdigest()
