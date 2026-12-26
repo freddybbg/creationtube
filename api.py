@@ -1461,6 +1461,17 @@ def _route(method, path, seg, query, data, cfg):
         if app is not None and hasattr(app, "comfyui_discover"):
             return _json(200, {"report": app.comfyui_discover(cfg)})
         return _pendiente("Detectar modelos ComfyUI (comfyui.py de WS-B)")
+    if method == "POST" and r == ["comfyui", "start"]:
+        comfy = _mod("comfyui")
+        if comfy is not None and hasattr(comfy, "ensure_comfyui_running"):
+            try:
+                ok = comfy.ensure_comfyui_running(cfg)
+            except Exception as e:
+                return _json(200, {"ok": False, "msg_es": f"No pude arrancar ComfyUI: {e}"})
+            return _json(200, {"ok": bool(ok), "msg_es": (
+                "ComfyUI correcto encendido y conectado." if ok else
+                "No encontré un ComfyUI con modelos FLUX en tu PC.")})
+        return _json(200, {"ok": False, "msg_es": "Motor ComfyUI no disponible."})
     if method == "POST" and r == ["comfyui", "workflow"]:
         wf = data.get("json") or data.get("workflow")
         comfy = _mod("comfyui")

@@ -42,11 +42,11 @@ function statusPill(s) {
     pausado: "warn", configuration_required: "warn", not_verified: "warn",
     error: "err", cancelado: "err", missing: "err", incompatible: "err",
     pendiente: "", warn: "warn" };
-  return `<span class="pill ${map[s] || ""}">${esc(s || t("pending"))}</span>`;
+  return `<span class="pill ${map[s] || ""}">${esc(estadoEs(s) || t("pending"))}</span>`;
 }
 const ESTADO_ES = { missing: "apagado (arranca solo)", connected: "conectado",
   available: "disponible", listo: "listo", error: "error" };
-const estadoEs = s => ESTADO_ES[s] || s || "";
+function estadoEs(s){ return (typeof ESTADO_ES!=="undefined" && ESTADO_ES[s]) || s || ""; }
 function dot(s) { return `<span class="dot ${esc(s || "pendiente")}"></span>`; }
 function emptyBox(msg) { return `<div class="empty">${esc(msg)}</div>`; }
 function loading() { $("#view").innerHTML = `<div class="empty">${t("loading")}</div>`; }
@@ -72,7 +72,7 @@ const NAV = [
     ["intelligence","🧠",6],["analytics","📊",6],["channelperf","📺",6],
     ["optimizer","🎛️",6],["costs","💵"],["monetization","💰",6]]],
   ["nav_system", [
-    ["models","🧠"],["health","🩺"],["resources","♻️",2],
+    ["install","🧰"],["models","🧠"],["health","🩺"],["resources","♻️",2],
     ["integrations","🔌"],["settings","⚙️"],
     ["updates","⬆️"],["help","❓"]]],
 ];
@@ -129,7 +129,7 @@ async function screenDashboard() {
   updateModePill(d.mode);
   const conn = d.connections || {};
   const connRow = (name, s) => `<div class="kv"><span>${dot(s)}${name}</span>
-    <b>${esc(s || t("missing_data"))}</b></div>`;
+    <b>${esc(estadoEs(s) || t("missing_data"))}</b></div>`;
   $("#view").innerHTML = `
     <div class="grid stats">
       <div class="stat glass"><div class="num">${d.channels}</div><div class="lbl">${t("channels_count")}</div></div>
@@ -1247,6 +1247,43 @@ async function screenHealth() {
   };
 }
 
+
+async function screenInstall() {
+  setTitle("install"); loading();
+  const h = await api("GET", "/api/health");
+  const es = LANG === "es";
+  const card = (lbl, val) => `<div class="stat glass"><div class="num" style="font-size:20px">${esc(val)}</div><div class="lbl">${esc(lbl)}</div></div>`;
+  $("#view").innerHTML = `
+    <div class="card glass"><h2>🧰 ${t("install")}</h2>
+      <p class="mut">${es ? "Tu computadora detectada y cada componente con su estado real. Nada se instala ni se descarga sin tu permiso." : "Your PC detected and every component with its real state. Nothing installs or downloads without your permission."}</p>
+      <div class="grid stats">
+        ${card("GPU", h.gpu ? h.gpu.name + (h.gpu.vram_total_gb ? " · " + h.gpu.vram_total_gb + " GB" : "") : (es?"no detectada":"not detected"))}
+        ${card("RAM", h.ram ? h.ram.total_gb + " GB" : (es?"sin dato":"no data"))}
+        ${card(es?"Disco libre":"Free disk", h.disk ? h.disk.free_gb + " GB" : (es?"sin dato":"no data"))}
+        ${card(es?"Versión":"Version", h.version || "")}
+      </div></div>
+    <div class="card glass"><h2>${es ? "Componentes" : "Components"}</h2>
+      ${h.components.map(c => `<div class="kv">
+        <span>${dot(c.state)}<b>${esc(c.name)}</b><br><small class="mut">${esc(c.detail || "")}</small>
+        ${c.fix_es && c.state !== "connected" && c.state !== "available" ? `<br><small>→ ${esc(c.fix_es)}</small>` : ""}</span>
+        ${statusPill(c.state)}</div>`).join("")}
+      <div class="row">
+        <button class="go" id="inst-comfy">▶ ${es ? "Arrancar ComfyUI" : "Start ComfyUI"}</button>
+        <button class="ghost-btn" id="inst-again">↻ ${es ? "Revisar otra vez" : "Check again"}</button>
+      </div>
+      <pre class="log" id="inst-out" hidden></pre></div>`;
+  $("#inst-again").onclick = () => screenInstall();
+  $("#inst-comfy").onclick = async () => {
+    const out = $("#inst-out"); out.hidden = false;
+    out.textContent = es ? "Arrancando ComfyUI correcto… puede tardar 1-2 minutos." : "Starting the correct ComfyUI… may take 1-2 minutes.";
+    try {
+      const r = await api("POST", "/api/comfyui/start");
+      out.textContent = r.msg_es || JSON.stringify(r);
+      if (r.ok) setTimeout(screenInstall, 1500);
+    } catch (e) { out.textContent = e.message; }
+  };
+}
+
 /* ---------------- integraciones / ajustes / actualizaciones / ayuda ---------------- */
 const API_PROVIDERS = [
   ["claude_key", "Claude (guion)"], ["elevenlabs_key", "ElevenLabs (voz)"],
@@ -1506,7 +1543,7 @@ const SCREENS = {
   imagegen: screenImageGen, voice: screenVoice, styles: screenStyles,
   subtitles: screenSubtitles, music: screenMusic, media: screenMedia,
   queue: screenQueue, costs: screenCosts, models: screenModels,
-  health: screenHealth, integrations: screenIntegrations,
+  health: screenHealth, install: screenInstall, integrations: screenIntegrations,
   settings: screenSettings, updates: screenUpdates, help: screenHelp,
   notifications: screenNotifications,
   pending: () => pendingScreen(state.screen),
