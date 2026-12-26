@@ -190,7 +190,8 @@ class Test23UiApiSmoke(ApiIsolated):
         status, styles, _ = self.call("GET", "/api/styles")
         self.assertEqual(status, 200)
         style_list = styles["styles"] if isinstance(styles, dict) else styles
-        self.assertEqual(len(style_list), 22)
+        # 22 estilos de Freddy + 6 Explainer Studio + 1 Historia 3D.
+        self.assertEqual(len(style_list), 29)
         statuses = {s.get("status") for s in style_list}
         self.assertIn("functional", statuses)
         status, health_body, _ = self.call("GET", "/api/health")
