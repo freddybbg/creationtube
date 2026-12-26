@@ -1614,7 +1614,7 @@ def _route(method, path, seg, query, data, cfg):
                 heavy = getattr(render_mod, "heavy_job", None)
                 prompt = data["prompt"] + (", " + style_suffix if style_suffix else "")
                 if heavy is not None:
-                    with heavy("imagen-flux"):
+                    with heavy():
                         res = comfy.generate_image(cfg, prompt, out)
                 else:
                     res = comfy.generate_image(cfg, prompt, out)

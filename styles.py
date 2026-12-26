@@ -33,8 +33,9 @@ def _sub(size=22, color="#FFFFFF", outline="#000000", margin=36):
 def _style(style_id, label_es, label_en, image_style, palette, voice_rate,
            music_volume, zoom, composition, lighting, palette_es,
            character_notes, camera_movement, narrative_rhythm, transitions,
-           subtitle_style=None, status="functional", reason_es=""):
-    return {
+           subtitle_style=None, status="functional", reason_es="",
+           extra=None):
+    style = {
         "id": style_id,
         "label": label_es,               # compatibilidad historica
         "label_es": label_es,
@@ -56,6 +57,9 @@ def _style(style_id, label_es, label_en, image_style, palette, voice_rate,
         "zoom": zoom,
         "subtitle_style": subtitle_style or _sub(),
     }
+    if extra:
+        style.update(extra)
+    return style
 
 
 # Los 22 estilos pedidos por Freddy, en su orden.
@@ -426,7 +430,67 @@ _EXPLAINER = [
            "Fundidos lentos"),
 ]
 
-STYLES = {s["id"]: s for s in _FREDDY + _EXPLAINER}
+# Historia 3D cinematografica (26 dic 2026, pedido por Freddy tras ver
+# historias cortas animadas 3D en Instagram): personajes originales con
+# cara expresiva, luz calida de cine, formato vertical 9:16 y ancla de
+# personaje que se repite palabra por palabra en cada escena para que el
+# personaje no cambie. Nunca nombres de estudios/personajes ajenos en la
+# interfaz ni en los prompts: personajes 100% originales de Freddy.
+# Hoy genera la imagen de cada escena (FLUX) + zoom suave Ken Burns; el
+# movimiento animado real (caminar, voltear, gestos) necesita Wan
+# (Fase F del plan A-J), por eso status="pending" y reason_es lo dice.
+_CHARACTER_ANCHOR_TEMPLATE = (
+    "the same original character in every scene, identical face, hair, "
+    "body shape and outfit, character anchor: {character_anchor}")
+_SCENE_PROMPT_TEMPLATE = (
+    "{character_anchor}, {scene}, original 3D animated story character, "
+    "expressive face with big readable emotions, smooth stylized 3D "
+    "render, soft skin shading, detailed hair and clothing, warm "
+    "cinematic lighting, golden rim light, cozy depth of field, "
+    "vertical 9:16 composition, character large in frame, no text, "
+    "no watermark")
+_STORY_3D = [
+    _style("historia-3d-cinematografica", "Historia 3D cinematografica",
+           "Cinematic 3D Story",
+           "original 3D animated story character, expressive face with "
+           "big readable emotions, smooth stylized 3D render, soft skin "
+           "shading, detailed hair and clothing, warm cinematic "
+           "lighting, golden rim light, cozy depth of field, vertical "
+           "9:16 composition, character large in frame, no text, "
+           "no watermark",
+           [(64, 44, 36), (36, 48, 72), (88, 60, 40), (48, 64, 80)],
+           "+0%", 0.09, 0.0006,
+           "Vertical 9:16, personaje grande en el encuadre, fondo con "
+           "profundidad suave que cuenta donde esta",
+           "Luz cinematografica calida, contraluz dorado, sombras suaves",
+           "Calidos de cine: dorados, ambar, azules suaves de fondo",
+           "Personaje original fijo: su descripcion (ancla) se repite "
+           "palabra por palabra en cada escena; nunca personajes ni "
+           "nombres de estudios ajenos",
+           "Zoom suave Ken Burns hoy; movimiento animado real con Wan "
+           "en la Fase F",
+           "Historia corta con conflicto claro: gancho en el primer "
+           "segundo, giro y remate",
+           "Corte directo por escena, como serie corta vertical",
+           subtitle_style=_sub(size=30),
+           status="pending",
+           reason_es="Las imagenes de este estilo ya se generan hoy con "
+                     "FLUX y se mueven con zoom suave. El movimiento "
+                     "animado real (caminar, voltear, gestos) necesita "
+                     "Wan, que llega en la Fase F del plan; hasta "
+                     "entonces cada escena es imagen + zoom suave.",
+           extra={
+               "default_format": "short",
+               "original_characters_only": True,
+               "character_anchor_template": _CHARACTER_ANCHOR_TEMPLATE,
+               "scene_prompt_template": _SCENE_PROMPT_TEMPLATE,
+               "movement_note_es": "Movimiento animado real: Fase F "
+                                   "(Wan). Hoy: imagen por escena + "
+                                   "zoom suave Ken Burns.",
+           }),
+]
+
+STYLES = {s["id"]: s for s in _FREDDY + _EXPLAINER + _STORY_3D}
 for _alias, (_target, _label) in _ALIASES.items():
     if _alias == _target:
         continue
@@ -452,6 +516,7 @@ def list_styles(include_aliases=False):
     include_aliases=True agrega tambien los ids historicos."""
     styles = [dict(STYLES[sid]) for sid in FREDDY_STYLE_IDS]
     styles += [dict(s) for s in _EXPLAINER]
+    styles += [dict(s) for s in _STORY_3D]
     if include_aliases:
         styles += [dict(s) for sid, s in STYLES.items()
                    if sid not in FREDDY_STYLE_IDS]
@@ -467,6 +532,24 @@ def build_image_prompt(style_id, scene_prompt, cfg=None):
     if style["id"] == "custom-style" and cfg.get("custom_image_style"):
         template = "{prompt}, " + cfg["custom_image_style"]
     return template.replace("{prompt}", (scene_prompt or "").strip())
+
+
+def build_story_scene_prompt(character_anchor, scene_action,
+                             style_id="historia-3d-cinematografica"):
+    """Prompt de una escena de historia con personaje consistente.
+
+    El ancla (descripcion fija del personaje original) se inserta
+    palabra por palabra, sin cambiar ni una coma entre escenas: eso es
+    lo que mantiene la misma cara, pelo, cuerpo y ropa en toda la
+    historia. Solo cambia la accion/escena."""
+    style = STYLES.get(style_id, {})
+    template = style.get("scene_prompt_template") or _SCENE_PROMPT_TEMPLATE
+    anchor_template = style.get("character_anchor_template") or \
+        _CHARACTER_ANCHOR_TEMPLATE
+    anchor = anchor_template.replace(
+        "{character_anchor}", (character_anchor or "").strip())
+    return template.replace("{character_anchor}", anchor).replace(
+        "{scene}", (scene_action or "").strip())
 
 
 def apply_preset(cfg, fmt="long", style="stickman"):
@@ -494,5 +577,10 @@ def apply_preset(cfg, fmt="long", style="stickman"):
                 "camera_movement": s["camera_movement"],
                 "narrative_rhythm": s["narrative_rhythm"],
                 "transitions": s["transitions"],
-                "character_notes": s["character_notes"]})
+                "character_notes": s["character_notes"],
+                "style_default_format": s.get("default_format"),
+                "character_anchor_template":
+                    s.get("character_anchor_template", ""),
+                "scene_prompt_template":
+                    s.get("scene_prompt_template", "")})
     return cfg

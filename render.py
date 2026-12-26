@@ -178,7 +178,7 @@ class heavy_job:
     def __enter__(self):
         waited = False
         while not _HEAVY_LOCK.acquire(timeout=0.5):
-            if self.cancel_event is not None and self.cancel_event.is_set():
+            if self.cancel_event is not None and hasattr(self.cancel_event,"is_set") and self.cancel_event.is_set():
                 raise RenderCancelled("Trabajo cancelado mientras esperaba "
                                       "su turno de render.")
             if not waited and self.log:
@@ -209,7 +209,7 @@ def run_ffmpeg(cmd, total_duration_s=None, on_progress=None,
     thread.start()
     try:
         for line in proc.stdout:
-            if cancel_event is not None and cancel_event.is_set():
+            if cancel_event is not None and hasattr(cancel_event,"is_set") and cancel_event.is_set():
                 proc.terminate()
                 try:
                     proc.wait(timeout=5)
