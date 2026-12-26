@@ -473,7 +473,7 @@ _STORY_3D = [
            "segundo, giro y remate",
            "Corte directo por escena, como serie corta vertical",
            subtitle_style=_sub(size=30),
-           status="ready",
+           status="functional",
            reason_es="Las imagenes de este estilo ya se generan hoy con "
                      "FLUX y se mueven con zoom suave. El movimiento "
                      "animado real (caminar, voltear, gestos) necesita "
