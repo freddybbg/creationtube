@@ -1046,15 +1046,32 @@ async function screenImageGen() {
       : emptyBox(LANG === "es" ? "Sin imágenes producidas todavía." : "No produced images yet.")}</div>`;
   $("#img-models").onclick = () => go("models");
   $("#img-go").onclick = async () => {
+    const btn = $("#img-go"); btn.disabled = true;
+    const es = LANG === "es"; const t0 = Date.now();
+    const stages = es ? ["Arrancando ComfyUI (si está apagado)…","Generando imagen con FLUX…","Casi lista…"]
+                      : ["Starting ComfyUI (if off)…","Generating image with FLUX…","Almost done…"];
+    const tick = () => {
+      const sec = Math.floor((Date.now() - t0) / 1000);
+      const st = sec < 20 ? stages[0] : (sec < 90 ? stages[1] : stages[2]);
+      const pct = Math.min(95, 5 + sec);
+      $("#img-out").innerHTML = `<div class="notice info">⏳ ${st}
+        <b>${sec}s</b><div style="height:12px;border-radius:8px;background:rgba(255,255,255,.12);margin-top:8px;overflow:hidden">
+        <div style="height:100%;width:${pct}%;border-radius:8px;background:linear-gradient(90deg,#00dde0,#8b5cf6);transition:width 1s"></div></div>
+        <small>${es ? "No cierres esta pantalla. La primera vez tarda más porque ComfyUI arranca solo." : "Do not close this screen. First time takes longer while ComfyUI starts."}</small></div>`;
+    };
+    tick(); const iv = setInterval(tick, 1000);
     try {
       const r = await api("POST", "/api/images/generate",
         {prompt: $("#img-prompt").value, style: $("#img-style").value});
-      $("#img-out").innerHTML = r.image_url
-        ? `<img class="thumb" src="${esc(r.image_url)}" alt="">`
-        : `<div class="notice ok">✔</div>`;
+      clearInterval(iv);
+      const sec = Math.floor((Date.now() - t0) / 1000);
+      $("#img-out").innerHTML = (r.image_url
+        ? `<div class="notice ok">✅ ${es ? "Imagen lista" : "Image ready"} · ${sec}s</div><img class="thumb" src="${esc(r.image_url)}?v=${Date.now()}" alt="">`
+        : `<div class="notice ok">✔ ${sec}s</div>`);
     } catch (e) {
-      $("#img-out").innerHTML = `<div class="notice warn">${esc(e.message)}</div>`;
-    }
+      clearInterval(iv);
+      $("#img-out").innerHTML = `<div class="notice warn">❌ ${esc(e.message)}</div>`;
+    } finally { btn.disabled = false; }
   };
 }
 async function screenMusic() {
