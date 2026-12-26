@@ -1608,7 +1608,7 @@ def _route(method, path, seg, query, data, cfg):
             if styles_mod is not None and hasattr(styles_mod, "get_style"):
                 st = styles_mod.get_style(data.get("style", "")) or {}
                 style_suffix = st.get("image_style", "")
-            out = ROOT / "output" / "imagen-suelta.png"
+            import time as _t; out = ROOT / "output" / f"imagen-suelta-{int(_t.time())}.png"
             try:
                 render_mod = _mod("render")
                 heavy = getattr(render_mod, "heavy_job", None)
@@ -1621,7 +1621,7 @@ def _route(method, path, seg, query, data, cfg):
             except Exception as e:
                 return _err(503, "imagen_fallo", str(e))
             return _json(200, {"ok": True, "result": res,
-                               "image_url": "/api/assets/imagen-suelta.png"})
+                               "image_url": f"/api/assets/{out.name}"})
         ok, res = _call(_mod("pipeline"), ["generate_image"], cfg, data)
         if ok:
             return _json(200, res if isinstance(res, dict) else {"ok": True})
