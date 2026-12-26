@@ -189,7 +189,21 @@ def load_state():
 
 # ---------------- Revision ----------------
 def _fetch_manifest(manifest_url):
-    import time as _t
+    # GitHub raw CDN cachea minutos; la API de contenidos no. API primero,
+    # raw con anti-cache como respaldo. Asi siempre se ve la ultima version.
+    import re as _re, time as _t
+    m = _re.match(r"https://raw\.githubusercontent\.com/([^/]+)/([^/]+)/([^/]+)/(.+)", manifest_url)
+    if m:
+        owner, repo, branch, path = m.groups()
+        api = f"https://api.github.com/repos/{owner}/{repo}/contents/{path}?ref={branch}"
+        try:
+            req = urllib.request.Request(api, headers={
+                "Accept": "application/vnd.github.raw",
+                "User-Agent": "CreatorTube-Updater"})
+            raw = urllib.request.urlopen(req, timeout=15).read()
+            return json.loads(raw.decode("utf-8"))
+        except Exception:
+            pass
     sep = "&" if "?" in manifest_url else "?"
     raw = urllib.request.urlopen(f"{manifest_url}{sep}t={int(_t.time())}", timeout=15).read()
     return json.loads(raw.decode("utf-8"))
