@@ -1,5 +1,5 @@
 {
-  "version": "5.6.2",
+  "version": "5.7.0",
   "channel": "stable",
   "base_url": "https://raw.githubusercontent.com/freddybbg/creationtube/main",
   "files": [
@@ -61,7 +61,7 @@
   ],
   "sha256": {
     "app.py": "0b571d2cdb19577a32869e5d367595b7a94411ae0af80da273f6095ef658efae",
-    "api.py": "9385ef1ec5839437518f2d2b087a1b178aad67b9b5ac9affe4dc0c9c801b625a",
+    "api.py": "6cd8f34c755287dcc842839ded36b0b83769aded9ec8a795c9ce73167d2ddaf2",
     "autopilot.py": "a437066b271d44885b2dfc58fbea048c8a4780ae257d114d9b67ca4b4d70899f",
     "channels.py": "1d35ed0085ed50d66b3c746e5cb09909fcf3ce7cc7f31e3604a2d4ed3500cafe",
     "comfyui.py": "cf64423f3aceae97af1d861bdf7df4edb0bda0b8e4123f870d2a3c8f0010f540",
@@ -96,9 +96,9 @@
     "2-ABRIR.bat": "6231dda73c9da0fccc5aca73e10b78914c783310d00071826c4a5a887d02a55a",
     "3-DIAGNOSTICO.bat": "6176124650caeedfb6a09e7fa87b7ea38aeb349c82e038ad5712742ab3b541d8",
     "ejemplo-pack.md": "f3e8fcdc370343a01755ef3ccab140262aeab73d06955cb42f013c6354e46a94",
-    "version.json": "e6a43a55435c49ba0591a6592e31cf9eabbd8bad5d9c57d163a607bba4bc312b",
+    "version.json": "34065c18fa78c406bb66d5c978146351d2c7ec5b0fdae92f9bf354474eb42a1e",
     "web/app.css": "2ada0f01444806370a995699adb4a17c0a1afebe208625625457fa753e99cfdd",
-    "web/app.js": "61749edf4c4a398151ce0d02db2b311bd71ca5eb4c5815ea672509bbb9b76d51",
+    "web/app.js": "c55a6d31be607abff4a204613656ec71c4888117d3f097fb6d6c0fe5323693b8",
     "web/i18n.js": "8f22492c62e24470d4b76e2d89f2097239a79c752d208f59544456604686f05a",
     "web/index.html": "62fa7328aafdf1c8f316273a816c189640f2c78daf2b1f94c4b1cab8ff794a21",
     "workflows/README.md": "625cddd2800378a6dbefe267c554c3bb3d560f1cbeb49a53f488bfeebb2da8d6",
@@ -127,9 +127,9 @@
     "jobs.py": "f6b6b9a84e270d82861654c2393b579d8e725400c4fa7c7afc6b5980cf70723e",
     "engines.py": "6664a49825c472a85c998430693943b7cf6aabfe5b2d0e9e25330eb6dd035918"
   },
-  "size_bytes": 730286,
-  "notes": "5.6.2 Boton Paso 1 funciona de verdad.",
-  "released_at": "2026-12-26T22:11:15.516104+00:00",
+  "size_bytes": 732415,
+  "notes": "5.7.0 Centro de instalacion: boton Instalar video animado (Wan) instala VHS en el ComfyUI correcto.",
+  "released_at": "2026-12-26T23:25:59.697242+00:00",
   "min_version": "5.1.3",
   "min_python": "3.10"
 }

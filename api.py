@@ -1472,6 +1472,31 @@ def _route(method, path, seg, query, data, cfg):
                 "ComfyUI correcto encendido y conectado." if ok else
                 "No encontré un ComfyUI con modelos FLUX en tu PC.")})
         return _json(200, {"ok": False, "msg_es": "Motor ComfyUI no disponible."})
+    if method == "POST" and r == ["comfyui", "install-vhs"]:
+        # Instala VHS_VideoCombine (clips Wan) en el ComfyUI correcto.
+        # Solo con permiso de Freddy (boton en Centro de instalacion).
+        import subprocess as _sp
+        comfy = _mod("comfyui")
+        folder = comfy._find_comfyui(cfg) if comfy else None
+        if not folder:
+            return _json(200, {"ok": False, "msg_es": "No encontre tu ComfyUI con modelos FLUX."})
+        dest = folder / "custom_nodes" / "ComfyUI-VideoHelperSuite"
+        if dest.is_dir():
+            return _json(200, {"ok": True, "msg_es": "VHS ya estaba instalado. Reinicia ComfyUI y listo."})
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            r1 = _sp.run(["git", "clone", "--depth", "1",
+                          "https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite.git",
+                          str(dest)], capture_output=True, text=True, timeout=300)
+            if r1.returncode != 0:
+                return _json(200, {"ok": False, "msg_es": "Git fallo: " + (r1.stderr or "")[-300:]})
+            req = dest / "requirements.txt"
+            if req.exists():
+                _sp.run([sys.executable, "-m", "pip", "install", "-r", str(req)],
+                        capture_output=True, text=True, timeout=600)
+        except Exception as e:
+            return _json(200, {"ok": False, "msg_es": f"No pude instalar VHS: {e}"})
+        return _json(200, {"ok": True, "msg_es": "VHS instalado en tu ComfyUI. Cierra ComfyUI si esta abierto y vuelve a producir: ya podra guardar clips animados Wan."})
     if method == "POST" and r == ["comfyui", "workflow"]:
         wf = data.get("json") or data.get("workflow")
         comfy = _mod("comfyui")

@@ -1286,10 +1286,19 @@ async function screenInstall() {
         ${statusPill(c.state)}</div>`).join("")}
       <div class="row">
         <button class="go" id="inst-comfy">▶ ${es ? "Arrancar ComfyUI" : "Start ComfyUI"}</button>
+        <button class="ghost-btn" id="inst-vhs">🎬 ${es ? "Instalar video animado (Wan)" : "Install animated video (Wan)"}</button>
         <button class="ghost-btn" id="inst-again">↻ ${es ? "Revisar otra vez" : "Check again"}</button>
       </div>
       <pre class="log" id="inst-out" hidden></pre></div>`;
   $("#inst-again").onclick = () => screenInstall();
+  $("#inst-vhs").onclick = async () => {
+    const out = $("#inst-out"); out.hidden = false;
+    out.textContent = "Instalando video animado (Wan)… puede tardar 1-3 minutos. No cierres esta pantalla.";
+    try {
+      const r = await api("POST", "/api/comfyui/install-vhs");
+      out.textContent = r.msg_es || JSON.stringify(r);
+    } catch (e) { out.textContent = e.message; }
+  };
   $("#inst-comfy").onclick = async () => {
     const out = $("#inst-out"); out.hidden = false;
     out.textContent = es ? "Arrancando ComfyUI correcto… puede tardar 1-2 minutos." : "Starting the correct ComfyUI… may take 1-2 minutes.";
