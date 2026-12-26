@@ -815,6 +815,13 @@ _ALLOWED_HOSTS = {"127.0.0.1:8765", "localhost:8765"}
 _ALLOWED_ORIGINS = {"http://127.0.0.1:8765", "http://localhost:8765"}
 
 class Handler(BaseHTTPRequestHandler):
+    def handle(self):
+        # Si el navegador cierra/recarga a mitad de respuesta, Windows
+        # lanza ConnectionAbortedError: es inofensivo, no ensuciar la consola.
+        try:
+            super().handle()
+        except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
+            pass
     def log_message(self, *a): pass
 
     def _guard(self):
