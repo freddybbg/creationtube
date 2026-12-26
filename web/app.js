@@ -395,8 +395,8 @@ function needProject() {
     ${LANG === "es" ? "Primero crea el proyecto en el Paso 1 (Configuración)."
                     : "First create the project in Step 1 (Configuration)."}
     <div class="row" style="justify-content:center">
-      <button class="go" onclick="document.querySelector('[data-step=1]').click()">
-        ${t("step")} 1</button></div></div>`;
+      <button class="go" id="need-step1">${t("step")} 1</button></div></div>`;
+  $("#need-step1").onclick = () => gotoStep(1);
 }
 async function renderStep() {
   const body = $("#step-body"); const p = state.project;
