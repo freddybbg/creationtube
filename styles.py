@@ -452,7 +452,7 @@ _SCENE_PROMPT_TEMPLATE = (
 _STORY_3D = [
     _style("historia-3d-cinematografica", "Historia 3D cinematografica",
            "Cinematic 3D Story",
-           "original 3D animated story character, expressive face with "
+           "original 3D animated story character, women always with the same ""beautiful curvy athletic body type, slim waist, wide hips, long ""toned legs, fitted elegant clothing, attractive and classy, never ""explicit, only the woman and her outfit change between stories, ""expressive face with "
            "big readable emotions, smooth stylized 3D render, soft skin "
            "shading, detailed hair and clothing, warm cinematic "
            "lighting, golden rim light, cozy depth of field, vertical "
