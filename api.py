@@ -1497,6 +1497,14 @@ def _route(method, path, seg, query, data, cfg):
         except Exception as e:
             return _json(200, {"ok": False, "msg_es": f"No pude instalar VHS: {e}"})
         return _json(200, {"ok": True, "msg_es": "VHS instalado en tu ComfyUI. Cierra ComfyUI si esta abierto y vuelve a producir: ya podra guardar clips animados Wan."})
+    if method == "POST" and r == ["wan", "test"]:
+        comfy = _mod("comfyui")
+        try:
+            out = ROOT / "output" / "clip-wan-prueba.mp4"
+            res = comfy.wan_test_clip(cfg, out)
+            return _json(200, {"ok": True, "msg_es": f"Clip animado listo en {res['seconds']}s con {res['unet']}. Guardado en output/clip-wan-prueba.mp4", **res})
+        except Exception as e:
+            return _json(200, {"ok": False, "msg_es": str(e)})
     if method == "POST" and r == ["comfyui", "workflow"]:
         wf = data.get("json") or data.get("workflow")
         comfy = _mod("comfyui")

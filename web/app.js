@@ -1287,10 +1287,20 @@ async function screenInstall() {
       <div class="row">
         <button class="go" id="inst-comfy">▶ ${es ? "Arrancar ComfyUI" : "Start ComfyUI"}</button>
         <button class="ghost-btn" id="inst-vhs">🎬 ${es ? "Instalar video animado (Wan)" : "Install animated video (Wan)"}</button>
+        <button class="go" id="inst-wan">▶ ${es ? "Probar clip animado" : "Test animated clip"}</button>
         <button class="ghost-btn" id="inst-again">↻ ${es ? "Revisar otra vez" : "Check again"}</button>
       </div>
       <pre class="log" id="inst-out" hidden></pre></div>`;
   $("#inst-again").onclick = () => screenInstall();
+  $("#inst-wan").onclick = async () => {
+    const out = $("#inst-out"); out.hidden = false;
+    const t0 = Date.now();
+    const tick = setInterval(() => { out.textContent = `Generando clip animado Wan… ${Math.round((Date.now()-t0)/1000)}s. Puede tardar varios minutos, no cierres esta pantalla.`; }, 1000);
+    try {
+      const r = await api("POST", "/api/wan/test");
+      clearInterval(tick); out.textContent = r.msg_es || JSON.stringify(r);
+    } catch (e) { clearInterval(tick); out.textContent = e.message; }
+  };
   $("#inst-vhs").onclick = async () => {
     const out = $("#inst-out"); out.hidden = false;
     out.textContent = "Instalando video animado (Wan)… puede tardar 1-3 minutos. No cierres esta pantalla.";
