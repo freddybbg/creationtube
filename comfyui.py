@@ -1008,7 +1008,7 @@ def wan14b_clip_from_image(cfg, image_png, out_mp4, motion_prompt, timeout_s=360
     high = _pick(unets, "high_noise", "high")
     low = _pick(unets, "low_noise", "low")
     clip = _pick(clips, "umt5", "wan")
-    vae = _pick(vaes, "wan2.1_vae", "wan_vae", "wan")
+    vae = _pick([v for v in vaes if "2.2" not in v], "wan2.1_vae", "wan_vae", "wan")
     vision = _pick(visions, "clip_vision_h", "vision")
     if not (high and low and clip and vae and vision):
         raise ComfyUIError(
