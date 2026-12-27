@@ -953,7 +953,7 @@ def wan_clip_from_image(cfg, image_png, out_mp4, motion_prompt, timeout_s=1800):
         "5": {"class_type": "CLIPTextEncode", "inputs": {"text": "blurry, deformed hands, extra fingers, morphing face, text, watermark", "clip": ["2", 0]}},
         "6": {"class_type": "LoadImage", "inputs": {"image": img_name}},
         "7": {"class_type": "Wan22ImageToVideoLatent", "inputs": {"vae": ["3", 0], "width": 480, "height": 832, "length": 49, "batch_size": 1, "start_image": ["6", 0]}},
-        "8": {"class_type": "KSampler", "inputs": {"model": ["1", 0], "positive": ["4", 0], "negative": ["5", 0], "latent_image": ["7", 0], "seed": 42, "steps": 20, "cfg": 5.0, "sampler_name": "uni_pc", "scheduler": "simple", "denoise": 1.0}},
+        "8": {"class_type": "KSampler", "inputs": {"model": ["1", 0], "positive": ["4", 0], "negative": ["5", 0], "latent_image": ["7", 0], "seed": 7, "steps": 24, "cfg": 3.5, "sampler_name": "uni_pc", "scheduler": "simple", "denoise": 1.0}},
         "9": {"class_type": "VAEDecode", "inputs": {"samples": ["8", 0], "vae": ["3", 0]}},
         "10": {"class_type": "VHS_VideoCombine", "inputs": {"images": ["9", 0], "frame_rate": 16, "loop_count": 0, "filename_prefix": "creatortube-wan-i2v", "format": "video/h264-mp4", "pingpong": False, "save_output": True}},
     }
