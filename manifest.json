@@ -1,5 +1,5 @@
 {
-  "version": "5.7.3",
+  "version": "5.7.4",
   "channel": "stable",
   "base_url": "https://raw.githubusercontent.com/freddybbg/creationtube/main",
   "files": [
@@ -61,10 +61,10 @@
   ],
   "sha256": {
     "app.py": "0b571d2cdb19577a32869e5d367595b7a94411ae0af80da273f6095ef658efae",
-    "api.py": "ee578d2f6824a5318b5b93d21993a67b612351ee6e5c392c1ea312a0d253f728",
+    "api.py": "60010cc4f9e1f1e6e8701e9a1b726f22e276de0b92694257d187a888bdc340a3",
     "autopilot.py": "a437066b271d44885b2dfc58fbea048c8a4780ae257d114d9b67ca4b4d70899f",
     "channels.py": "1d35ed0085ed50d66b3c746e5cb09909fcf3ce7cc7f31e3604a2d4ed3500cafe",
-    "comfyui.py": "2fb4555a2274e91f264962dae2e4b271f2868a8fa84b093afe4ec4583338c299",
+    "comfyui.py": "b63064d4c789d0e0622bec64c769c88d148d29af548fdf539edf762d02636831",
     "diagnostico.py": "5cbb2eccbbe4a6ef321685941aaf1c92c661e5647b490a6a963fe1dde02c6e6c",
     "guards.py": "326999700386d9b828b56b8b2bb726cfeb7d97166a7d337d030dfd63349d84a7",
     "health.py": "10dffdd0e3c25bd0db198a2c83e4e42052ce13f0f660b7e850c82d97f6264c94",
@@ -96,7 +96,7 @@
     "2-ABRIR.bat": "6231dda73c9da0fccc5aca73e10b78914c783310d00071826c4a5a887d02a55a",
     "3-DIAGNOSTICO.bat": "6176124650caeedfb6a09e7fa87b7ea38aeb349c82e038ad5712742ab3b541d8",
     "ejemplo-pack.md": "f3e8fcdc370343a01755ef3ccab140262aeab73d06955cb42f013c6354e46a94",
-    "version.json": "b2a4590b17c2f93a8eaa879a43c7ee84852f0c15a81cb6e34d3da8898e00a2e4",
+    "version.json": "85362f7eedeff65e75952ca3560e04a16464ba38f96760b195230971d8a32c72",
     "web/app.css": "2ada0f01444806370a995699adb4a17c0a1afebe208625625457fa753e99cfdd",
     "web/app.js": "e4fc52b97ab9352e6c97101f516efdce8ffe3a00859dd0c072f87341189a8d95",
     "web/i18n.js": "8f22492c62e24470d4b76e2d89f2097239a79c752d208f59544456604686f05a",
@@ -127,9 +127,9 @@
     "jobs.py": "f6b6b9a84e270d82861654c2393b579d8e725400c4fa7c7afc6b5980cf70723e",
     "engines.py": "6664a49825c472a85c998430693943b7cf6aabfe5b2d0e9e25330eb6dd035918"
   },
-  "size_bytes": 743509,
-  "notes": "5.7.3 Clip animado con movimiento fuerte: camina hacia la camara, pelo y abrigo en movimiento.",
-  "released_at": "2026-12-27T03:13:51.821921+00:00",
+  "size_bytes": 743516,
+  "notes": "5.7.4 Clip animado: 81 frames, mas pasos, accion completa caminar-girar-saludar.",
+  "released_at": "2026-12-27T04:25:14.532135+00:00",
   "min_version": "5.1.3",
   "min_python": "3.10"
 }
