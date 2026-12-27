@@ -1511,10 +1511,9 @@ def _route(method, path, seg, query, data, cfg):
                 "golden hour, smooth stylized 3D render, soft skin shading, detailed hair, warm cinematic "
                 "lighting, vertical 9:16, character large in frame, no text, no watermark",
                 img, seed=42, width=720, height=1280)
-            res = comfy.wan_clip_from_image(cfg, img, out,
-                "she walks quickly toward the camera, then turns around laughing and waves, "
-                "hair flying, coat swinging wide, snow kicking up from her boots, joyful energetic "
-                "dancing steps, big expressive smile, face stays identical, fluid lifelike motion")
+            res = comfy.wan14b_clip_from_image(cfg, img, out,
+                "she walks toward the camera through falling snow, smiling and waving, hair and coat "
+                "moving naturally, joyful expressive face, fluid lifelike motion, face stays identical")
             return _json(200, {"ok": True, "msg_es": f"Clip animado listo en {res['seconds']}s con {res['unet']}. Guardado en output/clip-wan-prueba.mp4", **res})
         except Exception as e:
             return _json(200, {"ok": False, "msg_es": str(e)})

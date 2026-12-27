@@ -982,3 +982,84 @@ def wan_clip_from_image(cfg, image_png, out_mp4, motion_prompt, timeout_s=1800):
                             return {"ok": True, "seconds": round(_t.time() - t0), "unet": unet}
             raise ComfyUIError("Wan i2v termino sin entregar video.")
     raise ComfyUIError("El clip Wan i2v tardo mas de 30 minutos.")
+
+
+def wan14b_clip_from_image(cfg, image_png, out_mp4, motion_prompt, timeout_s=3600):
+    """Clip con Wan 2.2 14B i2v (high+low noise). Movimiento amplio sin
+    romper la cara. Mas lento en RTX 3060."""
+    import time as _t
+    ensure_comfyui_running(cfg)
+    base = _base(cfg)
+    def _names(node, field):
+        info = _get_json(f"{base}/object_info/{node}", timeout=20)
+        return info[node]["input"]["required"][field][0]
+    unets = _names("UNETLoader", "unet_name")
+    clips = _names("CLIPLoader", "clip_name")
+    vaes = _names("VAELoader", "vae_name")
+    try:
+        visions = _names("CLIPVisionLoader", "clip_name")
+    except Exception:
+        visions = []
+    def _pick(names, *keys):
+        for k in keys:
+            for n in names:
+                if k in n.lower():
+                    return n
+    high = _pick(unets, "high_noise", "high")
+    low = _pick(unets, "low_noise", "low")
+    clip = _pick(clips, "umt5", "wan")
+    vae = _pick(vaes, "wan2.1_vae", "wan_vae", "wan")
+    vision = _pick(visions, "clip_vision_h", "vision")
+    if not (high and low and clip and vae and vision):
+        raise ComfyUIError(
+            f"Faltan piezas Wan 14B: high={high} low={low} clip={clip} "
+            f"vae={vae} vision={vision}. UNETs={unets} CLIPs={clips} "
+            f"VAEs={vaes} VISION={visions}")
+    img_name = _upload_image(cfg, image_png)
+    wf = {
+        "1": {"class_type": "UNETLoader", "inputs": {"unet_name": high, "weight_dtype": "default"}},
+        "2": {"class_type": "UNETLoader", "inputs": {"unet_name": low, "weight_dtype": "default"}},
+        "3": {"class_type": "CLIPLoader", "inputs": {"clip_name": clip, "type": "wan"}},
+        "4": {"class_type": "VAELoader", "inputs": {"vae_name": vae}},
+        "5": {"class_type": "CLIPVisionLoader", "inputs": {"clip_name": vision}},
+        "6": {"class_type": "LoadImage", "inputs": {"image": img_name}},
+        "7": {"class_type": "CLIPVisionEncode", "inputs": {"clip_vision": ["5", 0], "image": ["6", 0], "crop": "center"}},
+        "8": {"class_type": "CLIPTextEncode", "inputs": {"text": motion_prompt, "clip": ["3", 0]}},
+        "9": {"class_type": "CLIPTextEncode", "inputs": {"text": "blurry, deformed hands, extra fingers, morphing face, robotic motion, text, watermark", "clip": ["3", 0]}},
+        "10": {"class_type": "WanImageToVideo", "inputs": {"positive": ["8", 0], "negative": ["9", 0], "vae": ["4", 0], "clip_vision_output": ["7", 0], "start_image": ["6", 0], "width": 480, "height": 832, "length": 81, "batch_size": 1}},
+        "11": {"class_type": "ModelSamplingSD3", "inputs": {"model": ["1", 0], "shift": 8.0}},
+        "12": {"class_type": "ModelSamplingSD3", "inputs": {"model": ["2", 0], "shift": 8.0}},
+        "13": {"class_type": "KSamplerAdvanced", "inputs": {"model": ["11", 0], "add_noise": "enable", "noise_seed": 42, "steps": 20, "cfg": 3.5, "sampler_name": "euler", "scheduler": "simple", "positive": ["10", 0], "negative": ["10", 1], "latent_image": ["10", 2], "start_at_step": 0, "end_at_step": 10, "return_with_leftover_noise": "enable"}},
+        "14": {"class_type": "KSamplerAdvanced", "inputs": {"model": ["12", 0], "add_noise": "disable", "noise_seed": 42, "steps": 20, "cfg": 3.5, "sampler_name": "euler", "scheduler": "simple", "positive": ["10", 0], "negative": ["10", 1], "latent_image": ["13", 0], "start_at_step": 10, "end_at_step": 10000, "return_with_leftover_noise": "disable"}},
+        "15": {"class_type": "VAEDecode", "inputs": {"samples": ["14", 0], "vae": ["4", 0]}},
+        "16": {"class_type": "VHS_VideoCombine", "inputs": {"images": ["15", 0], "frame_rate": 16, "loop_count": 0, "filename_prefix": "creatortube-wan14b", "format": "video/h264-mp4", "pingpong": False, "save_output": True}},
+    }
+    t0 = _t.time()
+    try:
+        resp = _post_json(base + "/prompt", {"prompt": wf, "client_id": str(uuid.uuid4())}, timeout=30)
+    except urllib.error.HTTPError as e:
+        detail = e.read().decode("utf-8", "replace")[:800]
+        raise ComfyUIError(f"ComfyUI rechazo el workflow 14B (HTTP {e.code}): {detail}")
+    pid = resp.get("prompt_id")
+    if not pid:
+        raise ComfyUIError(f"ComfyUI no devolvio prompt_id: {resp}")
+    deadline = _t.time() + timeout_s
+    while _t.time() < deadline:
+        _t.sleep(10)
+        hist = _get_json(f"{base}/history/{pid}", timeout=15)
+        if pid in hist:
+            entry = hist[pid]
+            if entry.get("status", {}).get("status_str") == "error":
+                raise ComfyUIError("ComfyUI fallo el clip 14B: " + str(entry.get("status", {}).get("messages"))[:800])
+            for node_out in entry.get("outputs", {}).values():
+                for key in ("gifs", "videos", "images"):
+                    for im in node_out.get(key, []):
+                        fn = im.get("filename", "")
+                        if fn.lower().endswith((".mp4", ".webm", ".gif")):
+                            q = urllib.parse.urlencode({"filename": fn, "subfolder": im.get("subfolder", ""), "type": im.get("type", "output")})
+                            data = urllib.request.urlopen(f"{base}/view?{q}", timeout=60).read()
+                            Path(out_mp4).parent.mkdir(parents=True, exist_ok=True)
+                            Path(out_mp4).write_bytes(data)
+                            return {"ok": True, "seconds": round(_t.time() - t0), "unet": high}
+            raise ComfyUIError("Wan 14B termino sin entregar video.")
+    raise ComfyUIError("El clip 14B tardo mas de 60 minutos.")
