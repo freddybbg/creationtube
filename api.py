@@ -1501,7 +1501,19 @@ def _route(method, path, seg, query, data, cfg):
         comfy = _mod("comfyui")
         try:
             out = ROOT / "output" / "clip-wan-prueba.mp4"
-            res = comfy.wan_test_clip(cfg, out)
+            img = ROOT / "output" / "clip-wan-base.png"
+            comfy.generate_image(cfg,
+                "original 3D animated story character, beautiful curvy Latina woman, "
+                "same beautiful curvy athletic body type, slim waist, wide hips, long toned legs, "
+                "long wavy dark brown hair, expressive brown eyes, elegant fitted red winter dress "
+                "with cream coat, standing on a snowy sidewalk holding a small gift box with both hands "
+                "correctly, surprised happy expression, cozy suburban house warm porch light, snowflakes, "
+                "golden hour, smooth stylized 3D render, soft skin shading, detailed hair, warm cinematic "
+                "lighting, vertical 9:16, character large in frame, no text, no watermark",
+                img, seed=42, width=720, height=1280)
+            res = comfy.wan_clip_from_image(cfg, img, out,
+                "she smiles warmly, blinks, hair and coat move gently in the winter breeze, "
+                "snowflakes fall, slight camera push in, smooth natural motion, face stays identical")
             return _json(200, {"ok": True, "msg_es": f"Clip animado listo en {res['seconds']}s con {res['unet']}. Guardado en output/clip-wan-prueba.mp4", **res})
         except Exception as e:
             return _json(200, {"ok": False, "msg_es": str(e)})

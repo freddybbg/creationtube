@@ -905,3 +905,80 @@ def wan_test_clip(cfg, out_mp4, prompt=None, timeout_s=1800):
                                     "unet": unet, "file": str(out_mp4)}
             raise ComfyUIError("Wan termino pero no entrego video. Salidas: " + str(entry.get("outputs"))[:400])
     raise ComfyUIError("El clip Wan tardo mas de 30 minutos y deje de esperar.")
+
+
+def _upload_image(cfg, path):
+    import mimetypes, uuid as _u
+    base = _base(cfg)
+    data = Path(path).read_bytes()
+    boundary = "----ct" + _u.uuid4().hex
+    body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"image\"; "
+            f"filename=\"{Path(path).name}\"\r\nContent-Type: image/png\r\n\r\n"
+            ).encode() + data + f"\r\n--{boundary}--\r\n".encode()
+    req = urllib.request.Request(base + "/upload/image", data=body, headers={
+        "Content-Type": f"multipart/form-data; boundary={boundary}"})
+    resp = json.loads(urllib.request.urlopen(req, timeout=60).read().decode())
+    return resp.get("name") or Path(path).name
+
+
+def wan_clip_from_image(cfg, image_png, out_mp4, motion_prompt, timeout_s=1800):
+    """Anima UNA imagen FLUX con Wan 2.2 ti2v: la cara/cuerpo salen de la
+    imagen aprobada, Wan solo pone el movimiento. Calidad muy superior
+    a texto-a-video."""
+    import time as _t
+    ensure_comfyui_running(cfg)
+    base = _base(cfg)
+    def _names(node, field):
+        info = _get_json(f"{base}/object_info/{node}", timeout=20)
+        return info[node]["input"]["required"][field][0]
+    unets = _names("UNETLoader", "unet_name")
+    clips = _names("CLIPLoader", "clip_name")
+    vaes = _names("VAELoader", "vae_name")
+    def _pick(names, *keys):
+        for k in keys:
+            for n in names:
+                if k in n.lower():
+                    return n
+    unet = _pick(unets, "wan2.2_ti2v_5b", "wan2.2", "wan")
+    clip = _pick(clips, "umt5", "wan")
+    vae = _pick(vaes, "wan2.2_vae", "wan")
+    if not (unet and clip and vae):
+        raise ComfyUIError(f"Faltan modelos Wan: unet={unet} clip={clip} vae={vae}")
+    img_name = _upload_image(cfg, image_png)
+    wf = {
+        "1": {"class_type": "UNETLoader", "inputs": {"unet_name": unet, "weight_dtype": "default"}},
+        "2": {"class_type": "CLIPLoader", "inputs": {"clip_name": clip, "type": "wan"}},
+        "3": {"class_type": "VAELoader", "inputs": {"vae_name": vae}},
+        "4": {"class_type": "CLIPTextEncode", "inputs": {"text": motion_prompt, "clip": ["2", 0]}},
+        "5": {"class_type": "CLIPTextEncode", "inputs": {"text": "blurry, deformed hands, extra fingers, morphing face, text, watermark", "clip": ["2", 0]}},
+        "6": {"class_type": "LoadImage", "inputs": {"image": img_name}},
+        "7": {"class_type": "Wan22ImageToVideoLatent", "inputs": {"vae": ["3", 0], "width": 480, "height": 832, "length": 49, "batch_size": 1, "start_image": ["6", 0]}},
+        "8": {"class_type": "KSampler", "inputs": {"model": ["1", 0], "positive": ["4", 0], "negative": ["5", 0], "latent_image": ["7", 0], "seed": 42, "steps": 20, "cfg": 5.0, "sampler_name": "uni_pc", "scheduler": "simple", "denoise": 1.0}},
+        "9": {"class_type": "VAEDecode", "inputs": {"samples": ["8", 0], "vae": ["3", 0]}},
+        "10": {"class_type": "VHS_VideoCombine", "inputs": {"images": ["9", 0], "frame_rate": 16, "loop_count": 0, "filename_prefix": "creatortube-wan-i2v", "format": "video/h264-mp4", "pingpong": False, "save_output": True}},
+    }
+    t0 = _t.time()
+    resp = _post_json(base + "/prompt", {"prompt": wf, "client_id": str(uuid.uuid4())}, timeout=30)
+    pid = resp.get("prompt_id")
+    if not pid:
+        raise ComfyUIError(f"ComfyUI no devolvio prompt_id: {resp}")
+    deadline = _t.time() + timeout_s
+    while _t.time() < deadline:
+        _t.sleep(5)
+        hist = _get_json(f"{base}/history/{pid}", timeout=15)
+        if pid in hist:
+            entry = hist[pid]
+            if entry.get("status", {}).get("status_str") == "error":
+                raise ComfyUIError("ComfyUI fallo el clip Wan i2v: " + str(entry.get("status", {}).get("messages"))[:600])
+            for node_out in entry.get("outputs", {}).values():
+                for key in ("gifs", "videos", "images"):
+                    for im in node_out.get(key, []):
+                        fn = im.get("filename", "")
+                        if fn.lower().endswith((".mp4", ".webm", ".gif")):
+                            q = urllib.parse.urlencode({"filename": fn, "subfolder": im.get("subfolder", ""), "type": im.get("type", "output")})
+                            data = urllib.request.urlopen(f"{base}/view?{q}", timeout=60).read()
+                            Path(out_mp4).parent.mkdir(parents=True, exist_ok=True)
+                            Path(out_mp4).write_bytes(data)
+                            return {"ok": True, "seconds": round(_t.time() - t0), "unet": unet}
+            raise ComfyUIError("Wan i2v termino sin entregar video.")
+    raise ComfyUIError("El clip Wan i2v tardo mas de 30 minutos.")
